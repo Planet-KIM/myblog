@@ -1,10 +1,15 @@
-"""매거진 시작 템플릿(내장 프리셋). content_blocks(v3) JSON을 만들어 준다.
+"""Built-in starter layouts for the magazine editor, as content_blocks (v3) JSON.
 
-실제 잡지/에디토리얼 레이아웃 관례(표지·목차·피처 오프너·2~3단 그리드·포토
-에세이·풀블리드·인터뷰·모자이크 그리드)를 바탕으로 구성했다.
-- 제목은 heading, 본문은 text, 사진 자리는 image(빈 src → 에디터에서 업로드
-  드롭존, 썸네일에선 플레이스홀더) 블록을 쓴다.
-- 좌표계는 1000×1400 세로 페이지, 바깥 여백 70.
+The single-page presets follow common magazine conventions (cover, contents,
+feature opener, two and three column grids, photo essay, full bleed,
+interview, mosaic gallery). The paper-analysis preset is a whole three-page
+post skeleton: summary and problem, method, results and takeaways.
+
+- Titles are ``heading`` blocks, body copy is ``text`` blocks and photo slots
+  are ``image`` blocks with an empty ``src`` (an upload drop zone in the
+  editor, a placeholder in thumbnails).
+- Coordinates are on a page 1000 units wide with a 70-unit outer margin. Pages
+  are 1400 high unless a preset needs a longer, scrolling page.
 """
 from __future__ import annotations
 
@@ -14,6 +19,10 @@ CW, CH = 1000, 1400
 M = 70                      # 바깥 여백
 CONT = CW - M * 2           # 본문 폭 860
 FRAME = "#c7b8a3"           # 사진 기본 테두리(웜 그레이지)
+GAP = 40                    # 2단 사이 간격
+COL = (CONT - GAP) // 2     # 2단 한 칸 폭 410
+COL2_X = M + COL + GAP      # 오른쪽 단 x 520
+SKY = "#2a82c4"             # 보조 강조색
 
 
 def _h(x, y, w, h, html):
@@ -224,16 +233,238 @@ def _gallery():
     ])
 
 
-def _page(blocks):
-    """Wrap ``blocks`` in a page dict on the standard 1000x1400 canvas.
+# ── 논문 분석 (여러 쪽) ─────────────────────────────────────
+
+def _hairline(x, y, w):
+    """Build an 18-unit-high text block holding a 1px warm-grey rule between sections.
+
+    Args:
+        x: Left edge on the page canvas.
+        y: Top edge on the page canvas.
+        w: Rule width.
+
+    Returns:
+        A ``text`` block dict.
+    """
+    return _t(x, y, w, 18, f"<div style='height:1px;background-color:{FRAME};width:100%'></div>")
+
+
+def _section(y, kicker, title, lines=2):
+    """Build a section opening: an upper-case kicker and a large h2 under it.
+
+    Args:
+        y: Top edge of the kicker on the page canvas.
+        kicker: Short English label above the headline.
+        title: Headline markup (may contain ``<br>``).
+        lines: Lines the headline takes (1 or 2); sets the block height.
+
+    Returns:
+        A tuple of (the two block dicts, y just below the headline).
+    """
+    height = 84 if lines == 1 else 135
+    blocks = [
+        _kicker(M, y, CONT, kicker),
+        _h(M, y + 56, CONT, height, f"<h2 style='font-size:50px;font-weight:800;line-height:1.18'>{title}</h2>"),
+    ]
+    return blocks, y + 56 + height
+
+
+def _lead(y, h, text):
+    """Build a full-width muted lead paragraph.
+
+    Args:
+        y: Top edge on the page canvas.
+        h: Block height.
+        text: Paragraph text, inserted as-is into the HTML.
+
+    Returns:
+        A ``text`` block dict.
+    """
+    return _t(M, y, CONT, h, f"<p style='font-size:22px;line-height:1.6;color:#8a7c6d'>{text}</p>")
+
+
+def _column(x, y, h, title, body, color=""):
+    """Build one of two body columns: a bold sub-heading and the text under it.
+
+    Args:
+        x: Left edge on the page canvas (``M`` or ``COL2_X``).
+        y: Top edge on the page canvas.
+        h: Block height.
+        title: Sub-heading text.
+        body: Body markup placed after the sub-heading (paragraphs or a list).
+        color: Optional CSS colour for the sub-heading.
+
+    Returns:
+        A ``text`` block dict ``COL`` wide.
+    """
+    tint = f";color:{color}" if color else ""
+    return _t(x, y, COL, h, f"<p style='font-size:20px;font-weight:700;margin-top:0{tint}'>{title}</p>{body}")
+
+
+def _para(text):
+    """Return body-copy paragraph markup for :func:`_column`."""
+    return f"<p style='font-size:18px;line-height:1.7'>{text}</p>"
+
+
+def _bullets(items):
+    """Return a bulleted list in body-copy size for :func:`_column`.
+
+    Args:
+        items: The list entries, inserted as-is into the HTML.
+
+    Returns:
+        ``<ul>`` markup.
+    """
+    rows = "".join(
+        f"<li style='margin-bottom:6px'><p style='font-size:18px;line-height:1.7;margin:0'>{item}</p></li>"
+        for item in items
+    )
+    return f"<ul style='padding-left:22px;margin:8px 0 0'>{rows}</ul>"
+
+
+def _box(y, h, label, body):
+    """Build a full-width bordered note box with a small terracotta label.
+
+    Args:
+        y: Top edge on the page canvas.
+        h: Block height.
+        label: Label shown at the top of the box.
+        body: Markup of the box's text (lines separated by ``<br>``).
+
+    Returns:
+        A bordered ``text`` block dict.
+    """
+    block = _t(M, y, CONT, h, (
+        "<div style='padding:18px 24px'>"
+        f"<p style='font-size:14px;font-weight:700;letter-spacing:3px;color:#b4542f'>{label}</p>"
+        f"<p style='font-size:17px;line-height:1.75;margin-top:6px'>{body}</p></div>"
+    ))
+    block.update({"showBorder": True, "borderColor": FRAME, "borderWidth": 1, "borderRadius": 0})
+    return block
+
+
+def _figure(y, h, caption):
+    """Build a framed figure slot with its caption.
+
+    Args:
+        y: Top edge of the figure on the page canvas.
+        h: Figure height.
+        caption: Caption text.
+
+    Returns:
+        A tuple of (the image and caption block dicts, y just below the caption).
+    """
+    caption_block = _t(M, y + h + 8, CONT, 40, f"<p style='font-size:14px;line-height:1.6;color:#8a7c6d'>{caption}</p>")
+    return [_img(M, y, CONT, h), caption_block], y + h + 48
+
+
+def _folio(y, number, total):
+    """Build the small running footer of a page ("글 제목 · 01 / 03").
+
+    Args:
+        y: Top edge on the page canvas.
+        number: This page's number, from 1.
+        total: Number of pages in the layout.
+
+    Returns:
+        A 40-unit-high ``text`` block dict.
+    """
+    return _t(M, y, CONT, 40, f"<p style='font-size:13px;color:#8a7c6d;letter-spacing:1px'>글 제목 · {number:02d} / {total:02d}</p>")
+
+
+def _paper_opening():
+    """Return page 1 of the paper analysis: cover figure, title, citation, summary, problem, fact box."""
+    section, y = _section(1368, "Why this paper", "이 논문이 푼 문제를<br>한 줄로")
+    return _page([
+        _img(0, 0, CW, 820, frame=False),
+        _h(M, 868, CONT, 160, "<h1 style='font-size:58px;font-weight:800;line-height:1.15'>분석 글 제목을<br>입력하세요</h1>"),
+        _t(M, 1044, CONT, 90, (
+            "<p style='font-size:21px;line-height:1.6;margin:0.4em 0 0'>저자 외, 「논문 제목」</p>"
+            "<p style='font-size:21px;line-height:1.6;margin:0 0 0.4em;color:#8a7c6d'>학회 또는 저널, 발표 연도</p>"
+        )),
+        _div(M, 1156, 120),
+        _t(M, 1192, CONT, 70, (
+            "<p style='font-size:16px;line-height:1.65;color:#8a7c6d;margin:0.4em 0 0'>논문 분석 · 이 글을 읽는 관점 한 줄</p>"
+            "<p style='font-size:16px;line-height:1.65;color:#8a7c6d;margin:0 0 0.4em'>표지 그림: 무엇을 그린 그림인지</p>"
+        )),
+        _hairline(M, 1300, CONT),
+        *section,
+        _lead(y + 18, 110, "한 줄 요약 — 이 논문이 무엇을 어떻게 풀었는지 한두 문장으로 적으세요."),
+        _hairline(M, y + 148, CONT),
+        _column(M, y + 192, 300, "배경", _para("당시 쓰이던 방법과 그 한계를 적으세요.")),
+        _column(COL2_X, y + 192, 300, "문제 정의", _para("입력과 출력, 무엇으로 평가하는지를 적으세요.")),
+        _box(y + 522, 210, "논문 한눈에", (
+            "<strong>저자</strong> &nbsp;이름 · 이름 · 이름<br>"
+            "<strong>발표</strong> &nbsp;학회 또는 저널, 연도<br>"
+            "<strong>핵심</strong> &nbsp;방법을 한 구절로<br>"
+            "<strong>결과</strong> &nbsp;대표 수치 하나"
+        )),
+        _folio(y + 762, 1, 3),
+    ], ch=y + 842)
+
+
+def _paper_method():
+    """Return page 2 of the paper analysis: method with a figure, components, a note box and design details."""
+    method, y = _section(80, "Method", "핵심 아이디어를<br>한 문장으로")
+    figure, after_figure = _figure(y + 128, 430, "그림 1 · 무엇을 보여 주는 그림인지, 출처는 어디인지.")
+    details, y2 = _section(after_figure + 620, "Details", "다시 읽으면 보이는 설계", lines=1)
+    return _page([
+        *method,
+        _lead(y + 18, 90, "방법의 큰 그림을 두세 문장으로 적으세요."),
+        *figure,
+        _column(M, after_figure + 22, 300, "구성 요소 1", _para("무엇을 하는 부분인지, 왜 필요한지 적으세요.")),
+        _column(COL2_X, after_figure + 22, 300, "구성 요소 2", _para("무엇을 하는 부분인지, 왜 필요한지 적으세요.")),
+        _box(after_figure + 352, 170, "짚어 둘 점", "헷갈리기 쉬운 부분이나 논문이 따로 설명하지 않는 전제를 적으세요."),
+        _hairline(M, after_figure + 572, CONT),
+        *details,
+        _column(M, y2 + 32, 300, "왜 이렇게 설계했나", _para("저자가 든 이유와 내가 이해한 이유를 적으세요.")),
+        _column(COL2_X, y2 + 32, 300, "직접 계산해 보기", _para("파라미터 수나 출력 크기처럼 손으로 확인할 수 있는 값을 적으세요.")),
+        _folio(y2 + 372, 2, 3),
+    ], ch=y2 + 452)
+
+
+def _paper_results():
+    """Return page 3 of the paper analysis: results with a figure, takeaways, limits, a closing quote and references."""
+    results, y = _section(80, "Results", "가장 중요한 결과를<br>숫자로")
+    figure, after_figure = _figure(y + 20, 430, "그림 2 · 어떤 실험의 결과인지, 논문의 몇 번 그림·표인지.")
+    takeaways, y2 = _section(after_figure + 400, "Takeaways", "한계와 내 생각", lines=1)
+    return _page([
+        *results,
+        *figure,
+        _column(M, after_figure + 22, 280, "실험 설정", _para("데이터, 비교 대상, 평가 지표를 적으세요.")),
+        _column(COL2_X, after_figure + 22, 280, "결과", _para("수치와 그 의미를 적으세요.")),
+        _hairline(M, after_figure + 332, CONT),
+        *takeaways,
+        _column(M, y2 + 32, 300, "가져갈 것", _bullets(["지금도 그대로 쓸 만한 점", "다른 문제에 옮겨 쓸 수 있는 점"]), color="#b4542f"),
+        _column(COL2_X, y2 + 32, 300, "한계와 그 뒤", _bullets(["논문이 다루지 못한 것", "이후 연구가 바꾼 것"]), color=SKY),
+        _t(M, y2 + 368, CONT, 150, (
+            "<blockquote style='border-left:4px solid #b4542f;padding-left:22px;margin:0;font-size:25px;line-height:1.55;font-style:italic'>"
+            "<p style='margin:0'>이 논문에서 내가 가져가는 한 문장.</p></blockquote>"
+        )),
+        _t(M, y2 + 554, CONT, 150, (
+            "<p style='font-size:15px;font-weight:700'>참고 문헌</p>"
+            "<p style='font-size:13px;line-height:1.6;color:#8a7c6d'>저자. 논문 제목. 학회 또는 저널, 연도.<br>저자. 관련 논문이나 코드 저장소.</p>"
+        )),
+        _folio(y2 + 734, 3, 3),
+    ], ch=y2 + 814)
+
+
+def _paper():
+    """Return the three pages of the paper-analysis skeleton, in reading order."""
+    return [_paper_opening(), _paper_method(), _paper_results()]
+
+
+def _page(blocks, ch=CH):
+    """Wrap ``blocks`` in a page dict on a canvas 1000 units wide.
 
     Args:
         blocks: The page's block dicts.
+        ch: Page height (default: the standard 1400; longer for scrolling pages).
 
     Returns:
-        ``{"cw": 1000, "ch": 1400, "blocks": blocks}``.
+        ``{"cw": 1000, "ch": ch, "blocks": blocks}``.
     """
-    return {"cw": CW, "ch": CH, "blocks": blocks}
+    return {"cw": CW, "ch": ch, "blocks": blocks}
 
 
 _PRESETS = [
@@ -247,7 +478,22 @@ _PRESETS = [
     {"key": "full-bleed", "name": "풀블리드 사진", "description": "페이지 꽉 찬 사진 + 제목", "icon": "bi-image", "build": _full_bleed},
     {"key": "interview", "name": "인터뷰 Q&A", "description": "인물 사진 + 질문/답변", "icon": "bi-chat-quote", "build": _interview},
     {"key": "gallery", "name": "그리드 갤러리", "description": "모자이크 사진 그리드", "icon": "bi-grid-3x3-gap", "build": _gallery},
+    {"key": "paper", "name": "논문 분석", "description": "요약·문제 → 방법 → 결과·한계·참고 문헌", "icon": "bi-journal-text", "build": _paper},
 ]
+
+
+def _pages(preset):
+    """Build a preset's pages.
+
+    Args:
+        preset: An entry of ``_PRESETS``; its ``build`` returns one page dict
+            or a list of them.
+
+    Returns:
+        The preset's page dicts, in order.
+    """
+    built = preset["build"]()
+    return built if isinstance(built, list) else [built]
 
 
 def list_starters():
@@ -255,9 +501,13 @@ def list_starters():
 
     Returns:
         One dict per preset, in display order, with ``key``, ``name``,
-        ``description`` and ``icon`` (a Bootstrap Icons class).
+        ``description``, ``icon`` (a Bootstrap Icons class) and ``pages``
+        (how many pages the layout has).
     """
-    return [{"key": p["key"], "name": p["name"], "description": p["description"], "icon": p["icon"]} for p in _PRESETS]
+    return [
+        {"key": p["key"], "name": p["name"], "description": p["description"], "icon": p["icon"], "pages": len(_pages(p))}
+        for p in _PRESETS
+    ]
 
 
 def get_starter_blocks(key: str):
@@ -267,10 +517,10 @@ def get_starter_blocks(key: str):
         key: A preset key from :func:`list_starters`, e.g. ``"cover"``.
 
     Returns:
-        A v3 content_blocks JSON string with a single page (non-ASCII kept
-        as-is), or ``None`` if ``key`` is unknown.
+        A v3 content_blocks JSON string with the layout's pages (non-ASCII
+        kept as-is), or ``None`` if ``key`` is unknown.
     """
     for p in _PRESETS:
         if p["key"] == key:
-            return json.dumps({"v": 3, "pages": [p["build"]()]}, ensure_ascii=False)
+            return json.dumps({"v": 3, "pages": _pages(p)}, ensure_ascii=False)
     return None

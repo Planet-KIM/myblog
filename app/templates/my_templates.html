@@ -1,7 +1,7 @@
 {#
   my_templates.html: magazine layout picker (/me/templates) — starter layouts
   that create a new post, and the user's saved layouts (use or delete).
-  Context: starters (list of {key, name, description, icon} from
+  Context: starters (list of {key, name, description, icon, pages} from
   services/starter_templates), items (list of {t: LayoutTemplate, pages: int}).
   Assets: static/css/my_templates.css (delete confirmation via data-confirm,
           handled by confirm-submit.js from base.html)
@@ -10,7 +10,7 @@
 {% block title %}내 매거진 템플릿 · Planet KIM{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/my_templates.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/my_templates.css') }}?v={{ asset_ver('css/my_templates.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -27,7 +27,7 @@
   {% if starters %}
   <section class="tpl-section">
     <h2 class="hub-subtitle">레이아웃 고르기</h2>
-    <p class="hub-note">실제 잡지에서 쓰는 형식(표지·목차·피처·포토 에세이 등)을 고르면 바로 편집이 시작돼요.</p>
+    <p class="hub-note">실제 잡지에서 쓰는 형식(표지·목차·피처·포토 에세이 등)이나 논문 분석 뼈대를 고르면 바로 편집이 시작돼요.</p>
     <div class="row g-3">
       {% for st in starters %}
       <div class="col-6 col-md-4 col-lg-3">
@@ -36,7 +36,7 @@
             <span class="tpl-thumb">
               <img src="/board/starter/{{ st.key }}/thumb.png" alt="{{ st.name }} 레이아웃 미리보기" loading="lazy">
             </span>
-            <span class="starter-name"><i class="bi {{ st.icon }}"></i>{{ st.name }}</span>
+            <span class="starter-name"><i class="bi {{ st.icon }}"></i>{{ st.name }}{% if st.pages > 1 %}<span class="starter-pages">{{ st.pages }}쪽</span>{% endif %}</span>
             <span class="starter-desc">{{ st.description }}</span>
           </button>
         </form>

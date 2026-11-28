@@ -45,6 +45,8 @@
   font-size: var(--fs-sm);
 }
 .starter-name i { color: var(--primary); }
+/* Page count of a starter that is a whole multi-page post. */
+.starter-pages { margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
 .starter-desc { padding: 0 var(--space-xs) var(--space-xs); font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.4; }
 
 /* 내 레이아웃 */
