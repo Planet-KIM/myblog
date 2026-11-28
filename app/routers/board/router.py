@@ -34,6 +34,7 @@ from app.services.layout_quota import ensure_layout_budget, ensure_template_slot
 from app.services.profile import author_matches, public_author_name
 from app.services.sanitize import sanitize_html, sanitize_content_blocks
 from app.services.content_blocks import has_layout, parse as parse_content_blocks
+from app.services.citations import MAX_SOURCE_CHARS as REFERENCES_MAX_CHARS, number_citation_blocks, preview_html as references_preview_html
 from app.services.csp import mark_editor_page
 from app.services.category_limits import (
     category_count_error,
@@ -1670,7 +1671,8 @@ def board_detail(
         html_safe = replace_card_paragraphs(html_safe, hosts, cards.__getitem__)
         blocks_raw = refresh_card_blocks(blocks_raw, cards.__getitem__)
     post.content_html_safe = html_safe
-    post.content_blocks_safe = sanitize_content_blocks(blocks_raw)
+    # 참고문헌: 본문의 [@키] 를 인용 순서대로 번호 매기고 참고문헌 블록을 채운다 (정제 전에)
+    post.content_blocks_safe = sanitize_content_blocks(number_citation_blocks(blocks_raw))
     # 뷰어가 그릴 수 없는 레이아웃(초기 TipTap 문서 등)이면 HTML 본문을 보여 준다
     layout = parse_content_blocks(post.content_blocks_safe)
     post.has_layout = has_layout(layout)
@@ -1802,6 +1804,30 @@ def board_post_card(
     """
     html = render_post_cards(db, [post_id], current_user, english=False)[post_id]
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/references/preview", response_class=HTMLResponse)
+def board_references_preview(
+    text: str = Form("", max_length=REFERENCES_MAX_CHARS),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Render a reference block's source for the magazine editors' preview.
+
+    The list is in source order and labelled by citation key (the post page
+    numbers it by order of citation instead, see ``services/citations``).
+
+    Args:
+        text: The block's source: ``# heading``, ``key: reference`` lines and
+            BibTeX entries.
+        current_user: The logged-in user.
+
+    Returns:
+        The sanitized list fragment, not cached.
+
+    Raises:
+        HTTPException: 401 if not logged in; 422 when ``text`` is too long.
+    """
+    return HTMLResponse(sanitize_html(references_preview_html(text)), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/{post_id}/og.png")

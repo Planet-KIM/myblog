@@ -1,0 +1,55 @@
+/**
+ * citations.css: numbered citations ([1]) in a magazine post's text and the
+ * reference list they point to (markup from app/services/citations.py).
+ * Used by templates/board_detail_magazine.html with static/js/citations.js.
+ * Relies on theme tokens (--primary, --primary-soft, --tap-min, --transition-fast).
+ */
+
+/* Citation marker: a small raised [n] that does not push its line apart. */
+.cite {
+  font-size: 0.72em;
+  line-height: 0;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.cite-link {
+  position: relative;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.cite-link:hover,
+.cite-link:focus-visible { text-decoration: underline; }
+
+/* A finger gets a taller target than the digit itself. */
+@media (pointer: coarse) {
+  .cite-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 1.75em);
+    height: var(--tap-min);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Reference list entry; long URLs wrap instead of widening the page. */
+.cite-item {
+  overflow-wrap: anywhere;
+  transition: background-color var(--transition-fast);
+}
+
+.cite-num { color: var(--primary); }
+
+.cite-item a { color: inherit; }
+
+/* The entry a citation just jumped to (class set by citations.js). */
+.cite-item.is-cited { background-color: var(--primary-soft); }
+
+@media print {
+  .cite-link { color: inherit; }
+}

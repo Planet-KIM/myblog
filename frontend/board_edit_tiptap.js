@@ -24,6 +24,8 @@ import { applyPageWidth, pageHeight, canvasScale, initPageZoom, moveBlock, resta
 import { initImageOverlay, syncOverlay, destroyOverlay, overlayMarkup } from './plugins/imageOverlay.js';
 import { pickPostCard, renderPostCardBody } from './plugins/postCardBlock.js';
 import { canSpellcheck, canUseEnVariant } from './plugins/spellcheckAccess.js';
+import { addPhotoGrid, imageFiles, initCanvasPhotoDrop, pickPhotos } from './plugins/photoGrid.js';
+import { REFERENCES_EDIT_TIP, REFERENCES_HEIGHT, REFERENCES_SAMPLE, REFERENCES_TIP, renderReferencesBody } from './plugins/referencesBlock.js';
 
 // ── Upload ────────────────────────────────────────────────
 /**
@@ -389,9 +391,9 @@ function updatePageTabs() {
 /**
  * Create a block on the current page, render it and select it.
  *
- * @param {string} type - text | heading | image | code | timeline | map | spacer.
+ * @param {string} type - text | heading | image | code | timeline | map | refs | postcard | spacer.
  * @param {Object} [opts] - Initial values (position/size, content, src, image
- *   offsets and filter, timeline/map text, drop cap, border settings, id).
+ *   offsets and filter, timeline/map/reference text, drop cap, border settings, id).
  * @returns {Object} The new block record.
  */
 function addBlock(type, opts = {}) {
@@ -410,6 +412,7 @@ function addBlock(type, opts = {}) {
     tlText: opts.tlText ?? '',
     tlDir: opts.tlDir ?? 'v',
     mapText: opts.mapText ?? '',
+    refText: opts.refText ?? '',
     dropCap: opts.dropCap ?? false,
     showBorder: opts.showBorder ?? false,
     borderColor: opts.borderColor ?? '#000000',
@@ -615,8 +618,9 @@ function renderBlock(block) {
     hdr.appendChild(filterBtn);
   }
 
-  if (block.type === 'timeline' || block.type === 'map') {
-    const editBtn = mkBtn('<i class="bi bi-pencil"></i>', block.type === 'map' ? '장소 편집' : '일정 텍스트 편집', () => {
+  if (block.type === 'timeline' || block.type === 'map' || block.type === 'refs') {
+    const editTip = { map: '장소 편집', refs: REFERENCES_EDIT_TIP }[block.type] || '일정 텍스트 편집';
+    const editBtn = mkBtn('<i class="bi bi-pencil"></i>', editTip, () => {
       const ta = el.querySelector('.fb-tl-src'), rd = el.querySelector('.fb-tl-render');
       if (!ta || !rd) return;
       const editing = ta.hidden;
@@ -726,6 +730,9 @@ function renderBlock(block) {
     el.appendChild(body); canvas.appendChild(el);
   } else if (block.type === 'postcard') {
     renderPostCardBody(body, block);
+    el.appendChild(body); canvas.appendChild(el);
+  } else if (block.type === 'refs') {
+    renderReferencesBody(body, block);
     el.appendChild(body); canvas.appendChild(el);
   }
 
@@ -880,6 +887,25 @@ function pickImage(block) {
     try { block.src = await uploadImage(file); refreshBlock(block); } catch { alert('Upload failed.'); }
   });
   inp.click();
+}
+
+/**
+ * Add several photos to the current page as a grid (plugins/photoGrid.js).
+ *
+ * @param {File[]} files - Image files from the picker, a drop or a paste.
+ * @returns {Promise<number>} How many photos were uploaded.
+ */
+function addPhotos(files) {
+  return addPhotoGrid(files, {
+    getBlocks: () => blocks,
+    pageWidth: canvasW,
+    nextY,
+    addBlock,
+    refreshBlock,
+    uploadImage,
+    done: scheduleCommit,
+    notify: (message) => (window.toast ? window.toast.error(message) : alert(message)),
+  });
 }
 
 // ── Drag ──────────────────────────────────────────────────
@@ -1340,7 +1366,7 @@ function collectData() {
         overlay: b.overlay || '', overlayPos: b.overlayPos || 'bottom', overlayTone: b.overlayTone || 'band-dark', postId: b.postId ?? null,
         tlText: b.tlText || '',
         tlDir: b.tlDir || 'v',
-        mapText: b.mapText || '',
+        mapText: b.mapText || '', refText: b.refText || '',
         dropCap: b.dropCap || false,
         showBorder: b.showBorder ?? false,
         borderColor: b.borderColor ?? '#000000',
@@ -2004,8 +2030,8 @@ function _scBlockPreviewToggle(blockId) {
 // ── Toolbar ───────────────────────────────────────────────
 /**
  * Add the editor buttons to #tiptap-toolbar: undo/redo, column grid, one
- * button per block type or preset (kicker, lead, pull quote, divider, caption,
- * timeline, map, spacer) and spell check.
+ * button per block type or preset (photo grid, kicker, lead, pull quote, divider, caption,
+ * timeline, map, references, spacer) and spell check.
  *
  * @returns {void}
  */
@@ -2019,6 +2045,7 @@ function buildToolbar() {
     { icon: '<i class="bi bi-fonts"></i>', tip: 'Text block', fn: () => addBlock('text') },
     { icon: '<i class="bi bi-type-h1"></i>', tip: 'Heading block', fn: () => addBlock('heading') },
     { icon: '<i class="bi bi-image"></i>', tip: 'Image block', fn: () => addBlock('image') },
+    { icon: '<i class="bi bi-images"></i>', tip: '사진 여러 장 (격자로 배치)', fn: async () => addPhotos(await pickPhotos()) },
     { icon: '<i class="bi bi-code-slash"></i>', tip: 'Code block', fn: () => addBlock('code') },
     { icon: '<span style="font-size:0.66rem;font-weight:700;letter-spacing:1px;">Aa</span>', tip: '키커 (Kicker)', fn: () => addBlock('text', { content: '<p><span style="font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#b4542f">FEATURE</span></p>', h: 40 }) },
     { icon: '<i class="bi bi-type-h2"></i>', tip: '리드 (Lead)', fn: () => addBlock('text', { content: '<p><span style="font-size:24px;color:#4c4239">리드 문장 — 기사의 핵심을 한두 문장으로.</span></p>', h: 100 }) },
@@ -2028,6 +2055,7 @@ function buildToolbar() {
     { icon: '<i class="bi bi-signpost-2"></i>', tip: '타임라인 (여행 일정)', fn: () => { const s = '# 첫째 날\n왕궁:09:00\n점심:12:30\n카페:15:00\n호텔 복귀:22:00'; addBlock('timeline', { tlText: s, content: renderTimelineHTML(s), w: 460, h: 340 }); } },
     { icon: '<i class="bi bi-geo-alt"></i>', tip: '지도 (여행 장소)', fn: () => { const s = '왕궁@13.7500,100.4914\n왓 포@13.7465,100.4927\n왓 아룬@13.7437,100.4889'; addBlock('map', { mapText: s, content: renderMapHTML(s), w: 520, h: 380 }); } },
     { icon: '<i class="bi bi-link-45deg"></i>', tip: '글 카드 (다른 글 연결)', fn: () => pickPostCard(addBlock, document.getElementById('block-canvas')?.dataset?.postId) },
+    { icon: '<i class="bi bi-journal-bookmark"></i>', tip: REFERENCES_TIP, fn: () => addBlock('refs', { refText: REFERENCES_SAMPLE, h: REFERENCES_HEIGHT }) },
     { icon: '<i class="bi bi-arrows-expand"></i>', tip: 'Spacer', fn: () => addBlock('spacer', { h: 60 }) },
     { icon: '<span style="font-size:0.72rem;font-weight:700;letter-spacing:-0.5px;">맞춤법</span>', tip: '맞춤법 검사 (Ctrl+Shift+S)', fn: () => triggerSpellCheck(), wide: true, spellcheck: true },
   ].filter(item => !item.spellcheck || canSpellcheck()).forEach(({ icon, tip, fn, wide, id }) => {
@@ -2074,7 +2102,7 @@ function loadSavedData(raw) {
           w: b.w || 200, h: b.h || 160,
           content: b.content || '', src: b.src || '',
           imgOffsetX: b.imgOffsetX ?? 50, imgOffsetY: b.imgOffsetY ?? 50,
-          imgFilter: b.imgFilter || 'none', tlText: b.tlText || '', tlDir: b.tlDir || 'v', mapText: b.mapText || '', dropCap: b.dropCap || false,
+          imgFilter: b.imgFilter || 'none', tlText: b.tlText || '', tlDir: b.tlDir || 'v', mapText: b.mapText || '', refText: b.refText || '', dropCap: b.dropCap || false,
           overlay: b.overlay || '', overlayPos: b.overlayPos, overlayTone: b.overlayTone, postId: b.postId ?? null,
           showBorder: b.showBorder ?? false,
           borderColor: b.borderColor ?? '#000000',
@@ -2153,7 +2181,7 @@ function snapshotState() {
         overlay: b.overlay || '', overlayPos: b.overlayPos || 'bottom', overlayTone: b.overlayTone || 'band-dark', postId: b.postId ?? null,
         tlText: b.tlText || '',
         tlDir: b.tlDir || 'v',
-        mapText: b.mapText || '',
+        mapText: b.mapText || '', refText: b.refText || '',
         dropCap: b.dropCap || false,
         showBorder: b.showBorder ?? false, borderColor: b.borderColor ?? '#000000',
         borderWidth: b.borderWidth ?? 1, borderRadius: b.borderRadius ?? 0,
@@ -2325,7 +2353,7 @@ function _inTextEditor() {
 /**
  * Entry point: build the toolbar and page tabs, load the saved layout (or the
  * HTML fallback, or an empty heading and text block), then wire history,
- * keyboard shortcuts (undo/redo, Delete, Ctrl+Shift+S), image paste, the preview
+ * keyboard shortcuts (undo/redo, Delete, Ctrl+Shift+S), image paste and drop, the preview
  * button, the page zoom toggle and the update form.
  *
  * @returns {void}
@@ -2358,6 +2386,7 @@ function main() {
 
   initPageZoom(canvas, canvas.parentElement, document.querySelector('[data-page-zoom-toggle]'));
   initHistory();
+  initCanvasPhotoDrop(canvas, '.fb-drop', addPhotos);
   document.addEventListener('mouseup', scheduleCommit);
 
   document.addEventListener('keydown', e => {
@@ -2375,6 +2404,8 @@ function main() {
     }
   });
   document.addEventListener('paste', async e => {
+    const pasted = imageFiles(e.clipboardData?.files);
+    if (pasted.length > 1) { e.preventDefault(); addPhotos(pasted); return; }
     const file = e.clipboardData?.files?.[0];
     if (!file?.type.startsWith('image/')) return;
     e.preventDefault();
