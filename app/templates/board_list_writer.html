@@ -60,7 +60,7 @@
             </a>
             <a href="{{ request.url.include_query_params(scope='saved', page=1) }}"
                class="segmented-item js-board-filter-link {% if selected_scope == 'saved' %}active{% endif %}">
-              저장한 글
+              북마크
             </a>
           </div>
         </div>
@@ -110,14 +110,14 @@
                조건을 지우는 링크는 js-board-filter-link 를 달지 않는다 (그 링크는 검색어를 유지한다). #}
             {% if search_query or selected_category_id is not none %}
               {% if selected_scope == 'saved' %}
-              {{ empty_state("조건에 맞는 글이 없습니다", "다른 주제를 고르거나 검색어를 바꿔 보세요.", "저장한 글 전체 보기", "/board/?scope=saved") }}
+              {{ empty_state("조건에 맞는 글이 없습니다", "다른 주제를 고르거나 검색어를 바꿔 보세요.", "북마크 전체 보기", "/board/?scope=saved") }}
               {% else %}
               {{ empty_state("조건에 맞는 글이 없습니다", "다른 주제를 고르거나 검색어를 바꿔 보세요.", "전체 글 보기", "/board/") }}
               {% endif %}
             {% elif selected_scope == 'saved' %}
-              {{ empty_state("아직 저장한 글이 없습니다", "글의 북마크 버튼을 누르면 여기에 모입니다.", "전체 글 보기", request.url.include_query_params(scope='all', page=1), "js-board-filter-link") }}
+              {{ empty_state("아직 북마크한 글이 없습니다", "글의 북마크 버튼을 누르면 여기에 모입니다.", "전체 글 보기", request.url.include_query_params(scope='all', page=1), "js-board-filter-link") }}
             {% elif current_user %}
-              {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+              {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글쓰기", "/board/new") }}
             {% else %}
               {{ empty_state("아직 글이 없습니다", "새 글이 올라오면 여기에 보입니다.") }}
             {% endif %}

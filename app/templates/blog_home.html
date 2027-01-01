@@ -59,7 +59,7 @@
           {{ '팔로잉' if is_following else '팔로우' }}
         </button>
         {% else %}
-        <a href="/auth/login?next=/@{{ owner.handle }}" class="btn-ghost">로그인 후 팔로우</a>
+        <a href="/auth/login?next=/@{{ owner.handle }}" class="btn-ghost">로그인하고 팔로우</a>
         {% endif %}
       </div>
     </div>
@@ -75,10 +75,10 @@
   </nav>
   {% endif %}
 
-  <!-- 매거진 / 시리즈 -->
+  <!-- 시리즈 (같은 series: 태그로 묶인 글) -->
   {% if owner_series %}
   <section class="blog-series">
-    <h2 class="hub-subtitle">매거진 · 시리즈</h2>
+    <h2 class="hub-subtitle">시리즈</h2>
     <div class="chip-row">
       {% for s in owner_series %}
       <a href="/series/{{ s.slug|urlencode }}?author={{ owner.handle|urlencode }}" class="chip">
@@ -114,9 +114,9 @@
   {% if active_category %}
   {{ empty_state("이 카테고리에는 글이 없습니다", "", "전체 글 보기", "/@" ~ owner.handle) }}
   {% elif is_owner %}
-  {{ empty_state("아직 공개된 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+  {{ empty_state("아직 공개된 글이 없습니다", "첫 글을 써 보세요.", "글쓰기", "/board/new") }}
   {% else %}
-  {{ empty_state("아직 공개된 글이 없습니다", "새 글이 올라오면 여기에 보입니다.", "다른 블로그 둘러보기", "/explore") }}
+  {{ empty_state("아직 공개된 글이 없습니다", "새 글이 올라오면 여기에 보입니다.", "블로그 둘러보기", "/explore") }}
   {% endif %}
   {% endif %}
 </div>

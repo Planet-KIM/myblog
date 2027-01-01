@@ -24,7 +24,7 @@
     <form method="get" action="/search" class="search-form" role="search">
       <div class="search-input-wrap">
         <i class="bi bi-search search-input-icon" aria-hidden="true"></i>
-        <input type="search" name="q" value="{{ q }}" placeholder="제목·내용으로 검색"
+        <input type="search" name="q" value="{{ q }}" placeholder="제목, 내용으로 검색"
                autocomplete="off" autofocus class="form-control search-input" aria-label="검색어">
       </div>
       {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}

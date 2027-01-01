@@ -236,7 +236,7 @@
 
     {% if selected_feed == "following" and following_requires_login %}
     <p class="home-notice">
-      <i class="bi bi-lock" aria-hidden="true"></i> 팔로잉 피드는 로그인 후 사용할 수 있습니다.
+      <i class="bi bi-lock" aria-hidden="true"></i> 팔로우한 글은 로그인하면 볼 수 있습니다.
       <a href="/auth/login">로그인하기</a>
     </p>
     {% endif %}
@@ -267,14 +267,14 @@
       {% elif selected_feed == 'following' and following_requires_login %}
       {# 위의 로그인 안내가 이 자리의 말이다 #}
       {% elif selected_feed == 'following' %}
-      {{ empty_state("아직 팔로우한 글이 없습니다", "블로거나 카테고리를 팔로우하면 새 글이 여기에 모입니다.", "블로거 둘러보기", "/explore") }}
+      {{ empty_state("아직 팔로우한 글이 없습니다", "블로거나 카테고리를 팔로우하면 새 글이 여기에 모입니다.", "블로그 둘러보기", "/explore") }}
       {% elif selected_category_id %}
       {{ empty_state("조건에 맞는 글이 없습니다", "", "전체 글 보기", "/") }}
       {% elif visible_post_total %}
       {# 글은 있지만 이 목록에 남은 것이 없다 (위의 소개 구역이 다 가져갔거나, 쪽 번호가 끝을 넘었다) #}
       {{ empty_state("더 보일 글이 없습니다", "", "전체 글 보기", "/board/") }}
       {% elif current_user %}
-      {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+      {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글쓰기", "/board/new") }}
       {% else %}
       {{ empty_state("아직 글이 없습니다", "새 글이 올라오면 여기에 보입니다.") }}
       {% endif %}
@@ -295,7 +295,7 @@
         <p class="meta-row"><span>블로거 {{ blogger_count }}명</span><span>글 {{ visible_post_total }}편</span></p>
         <div class="home-about-actions">
           <a href="{% if current_user %}/board/new{% else %}/auth/signup{% endif %}" class="btn btn-sm btn-primary">
-            {% if current_user %}글 쓰기{% else %}내 블로그 시작{% endif %}
+            {% if current_user %}글쓰기{% else %}내 블로그 시작{% endif %}
           </a>
           <a href="/explore" class="btn btn-sm btn-outline-secondary">블로그 둘러보기</a>
         </div>
