@@ -101,7 +101,7 @@
 .main-cv .cv-contact a:hover,
 .main-cv .cv-footer a:hover,
 .main-cv .timeline-links a:hover {
-  color: var(--primary-dark);
+  color: var(--link-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

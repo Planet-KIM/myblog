@@ -95,7 +95,7 @@ main.container {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--surface-dark);
-  color: var(--primary-dark);
+  color: var(--primary-strong);
   padding: 0.1em 0.35em;
   border-radius: var(--radius-sm);
 }

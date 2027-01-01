@@ -117,7 +117,7 @@
 }
 
 .markdown-content a:hover {
-  color: var(--primary-dark);
+  color: var(--link-hover);
   text-decoration-color: currentColor;
 }
 
@@ -148,7 +148,7 @@
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--surface-dark);
-  color: var(--primary-dark);
+  color: var(--primary-strong);   /* 옅은 색 면 위: 다크에서 --primary-dark 는 4.31:1 */
   padding: 0.12em 0.4em;
   border-radius: var(--radius-sm);
 }

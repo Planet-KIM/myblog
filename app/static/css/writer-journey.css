@@ -26,7 +26,7 @@
 }
 
 .article-header .eyebrow { text-decoration: none; }
-.article-header a.eyebrow:hover { color: var(--primary-dark); }
+.article-header a.eyebrow:hover { color: var(--link-hover); }
 
 .article-title {
   font-family: var(--font-display);

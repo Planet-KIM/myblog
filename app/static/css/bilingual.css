@@ -111,7 +111,7 @@
 }
 .bi-seg button + button { border-left: 1px solid var(--border-dark); }
 .bi-seg button:hover { color: var(--text-primary); background: var(--surface-light); }
-.bi-seg button[aria-pressed="true"] { color: var(--primary); background: var(--surface-light); font-weight: 600; }
+.bi-seg button[aria-pressed="true"] { color: var(--primary-strong); background: var(--surface-light); font-weight: 600; }
 
 @media print {
   .bi-fold, .bilingual-switch { display: none !important; }
