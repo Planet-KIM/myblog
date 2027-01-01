@@ -358,6 +358,12 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--text-on-primary);
 }
 
+/* 누르는 동안: 색만 한 톤 더 (크기·위치는 그대로) */
+.btn-travel:active {
+  background: var(--primary-pressed);
+  border-color: var(--primary-pressed);
+}
+
 /* 보조 버튼: 테두리만 */
 .btn-ghost {
   display: inline-flex;
@@ -380,6 +386,8 @@ input[type="search"]::-webkit-search-cancel-button {
   border-color: var(--text-muted);
   color: var(--text-primary);
 }
+
+.btn-ghost:active { background: var(--surface-dark); }
 
 /* 접근성: 본문 바로가기 */
 .skip-link {
