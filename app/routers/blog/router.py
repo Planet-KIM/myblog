@@ -1873,7 +1873,8 @@ def explore(
     """Render the blog directory and popular tags.
 
     Lists users with a handle and at least one public post, 24 per page,
-    ordered by number of public posts, plus the 24 most used tags.
+    the blog with the newest public post first (activity, not volume, decides
+    the order), plus the 24 most used tags.
 
     Args:
         request: The incoming request.
@@ -1903,7 +1904,7 @@ def explore(
     page = min(page, total_pages)
 
     rows = (
-        q.order_by(func.count(models.BoardPost.id).desc(), models.User.id.asc())
+        q.order_by(func.max(models.BoardPost.created_at).desc(), models.User.id.asc())
         .offset((page - 1) * size)
         .limit(size)
         .all()

@@ -1,25 +1,62 @@
 """Portal recommendations: blogs to discover, related posts and curated links.
 
-Ranking is done with plain SQL aggregates (post counts, shared tags, recency);
-there is no personalised model.
+Ranking is done with plain SQL aggregates (shared tags, recency) and, for the
+blogs to discover, a daily rotation; there is no personalised model.
 """
 from __future__ import annotations
 
+import random
+from datetime import date, timedelta
 from typing import Any
 
 
-def get_recommended_blogs(db, viewer=None, limit: int = 5) -> list[dict[str, Any]]:
-    """포털 내부 추천 블로그.
+#: A blog counts as active when it has a public post newer than this many days.
+ACTIVE_BLOG_DAYS = 90
+#: Most blogs considered for one day's picks (the most recently active ones).
+BLOG_POOL = 200
 
-    공개 글이 있는 활발한 블로그를 글 수·최근 활동 순으로 추천한다.
-    로그인 사용자에게는 본인과 이미 팔로우한 블로그를 제외한다.
+
+def rotate_daily(items: list, day: date) -> list:
+    """Shuffle items the same way for everyone on one day, differently the next.
+
+    Args:
+        items: Items in a stable order (the result depends on it).
+        day: The day that decides the shuffle.
+
+    Returns:
+        A new list with the items in that day's order.
+    """
+    shuffled = list(items)
+    random.Random(day.isoformat()).shuffle(shuffled)
+    return shuffled
+
+
+def get_recommended_blogs(db, viewer=None, limit: int = 5) -> list[dict[str, Any]]:
+    """Pick the blogs shown as "오늘의 작가" on the home.
+
+    Every blog with a public post in the last ``ACTIVE_BLOG_DAYS`` days has
+    the same chance: the active blogs are put in the day's order
+    (``rotate_daily``), so the picks change daily and do not favour whoever
+    posts most. Less recent blogs follow, newest activity first, only when
+    the active ones do not fill ``limit``.
+
+    Args:
+        db: Database session.
+        viewer: The logged-in user, or None. Their own blog and the blogs
+            they already follow are left out.
+        limit: Most blogs to return.
+
+    Returns:
+        Up to ``limit`` dicts with ``user`` (the blog's owner) and
+        ``post_count`` (their public posts).
     """
     from sqlalchemy import func
 
     from app import models
 
+    last_post_at = func.max(models.BoardPost.created_at)
     q = (
-        db.query(models.User, func.count(models.BoardPost.id).label("post_count"))
+        db.query(models.User, func.count(models.BoardPost.id).label("post_count"), last_post_at.label("last_post_at"))
         .join(
             models.BoardPost,
             (models.BoardPost.user_id == models.User.id)
@@ -41,15 +78,15 @@ def get_recommended_blogs(db, viewer=None, limit: int = 5) -> list[dict[str, Any
     if exclude_ids:
         q = q.filter(~models.User.id.in_(exclude_ids))
 
-    rows = (
-        q.order_by(
-            func.count(models.BoardPost.id).desc(),
-            func.max(models.BoardPost.created_at).desc(),
-        )
-        .limit(limit)
-        .all()
-    )
-    return [{"user": u, "post_count": n} for (u, n) in rows]
+    rows = q.order_by(last_post_at.desc(), models.User.id.asc()).limit(BLOG_POOL).all()
+
+    now = models.now_kst().replace(tzinfo=None)
+    cutoff = now - timedelta(days=ACTIVE_BLOG_DAYS)
+    active = [row for row in rows if row.last_post_at and row.last_post_at.replace(tzinfo=None) >= cutoff]
+    quiet = [row for row in rows if row not in active]
+    # Shuffle from one fixed order (by id) so every worker gives the same picks.
+    todays = rotate_daily(sorted(active, key=lambda row: row[0].id), now.date()) + quiet
+    return [{"user": row[0], "post_count": row.post_count} for row in todays[:limit]]
 
 
 def get_related_posts(db, post, limit: int = 4) -> list:
