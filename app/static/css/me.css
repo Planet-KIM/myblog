@@ -56,7 +56,7 @@
 .bookmark-actions { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
 .bookmark-actions a { color: var(--primary); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
 .bookmark-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.btn-unbookmark { padding: 0.35rem 0.75rem; font-size: var(--fs-xs); }
+.btn-unbookmark { font-size: var(--fs-xs); }
 
 .bookmark-empty,
 .api-empty {
@@ -151,7 +151,7 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
-.api-copy-btn { margin-top: var(--space-xs); padding: 0.2rem 0.6rem; font-size: var(--fs-xs); }
+.api-copy-btn { margin-top: var(--space-xs); font-size: var(--fs-xs); }
 
 /* 페이지 이동 */
 .pager-wrap { margin-top: var(--space-lg); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }

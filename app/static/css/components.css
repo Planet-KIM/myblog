@@ -346,6 +346,8 @@ input[type="search"]::-webkit-search-cancel-button {
   font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 600;
+  line-height: 1.25;
+  min-height: var(--control-h);   /* <a> 든 <button> 이든 같은 높이 */
   padding: 0.5rem 1.1rem;
   text-decoration: none;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
@@ -376,6 +378,8 @@ input[type="search"]::-webkit-search-cancel-button {
   border-radius: var(--btn-radius);
   font-size: var(--fs-sm);
   font-weight: 600;
+  line-height: 1.25;
+  min-height: var(--control-h);
   padding: 0.5rem 1.1rem;
   text-decoration: none;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
@@ -388,6 +392,13 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .btn-ghost:active { background: var(--surface-dark); }
+
+/* 작은 크기: .btn-sm 을 더한다 (Bootstrap 의 .btn-sm 과 같은 높이).
+   :where() 로 우선순위를 낮춰, 터치 기기의 최소 크기 규칙(mobile.css)이 그대로 이긴다. */
+.btn-sm:where(.btn-travel, .btn-ghost) {
+  min-height: var(--control-h-sm);
+  padding: 0.25rem 0.75rem;
+}
 
 /* 접근성: 본문 바로가기 */
 .skip-link {

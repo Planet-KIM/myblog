@@ -31,6 +31,7 @@
 | | `--font-mono` Fira Code | **코드에만** |
 | 글자 크기 | `--fs-xs` 12 · `--fs-sm` 14 · `--fs-base` 16 · `--fs-md` 18 · `--fs-lg` 22 · `--fs-xl` 28 · `--fs-2xl` 36 · `--fs-3xl` 36–52 | |
 | 간격 | `--space-xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32 · `2xl` 48 · `3xl` 72 | |
+| 버튼 높이 | `--control-h` 40 (기본) · `--control-h-sm` 32 (`.btn-sm`) · `--control-h-lg` 48 (`.btn-lg`, 홈의 가입 유도 하나) | |
 | 모서리 | `--radius-sm` 4 (배지) · `--radius-md` 8 (버튼·입력) · `--radius-lg` 12 (카드) · `--radius-full` (아바타·칩) | |
 | 그림자 | `--shadow-sm/md/lg` | 메뉴·모달처럼 **떠 있는 요소** |
 | | `--shadow-card` | 테두리 위에 아주 옅게 얹는 **강조 카드** (Bootstrap `.shadow-sm`) |
@@ -80,7 +81,7 @@ Bootstrap 5.3 CSS·JS는 모든 페이지에 들어 있다. 컴포넌트(carouse
 | `.avatar` (`-sm`/`-lg`/`-xl`) | 이미지 또는 이니셜 |
 | `.chip` (`.active`) | 태그·필터 |
 | `.badge-tint` (`-sea`/`-forest`/`-sunset`/`-rose`/`-violet`/`-amber`) | 카테고리·상태 라벨 |
-| `.btn-travel` / `.btn-ghost` | 주요 / 보조 버튼 (Bootstrap `.btn-primary`, `.btn-outline-secondary`도 같은 톤) |
+| `.btn-travel` / `.btn-ghost` | 주요 / 보조 버튼 (Bootstrap `.btn-primary`, `.btn-outline-secondary`도 같은 톤과 높이). 작은 크기는 둘 다 `.btn-sm`을 더한다 |
 | `.post-card` (`.is-tile`) | 글 카드. 아래 "글 카드" 참고 |
 | `.page-card`, `.section-title`, `.empty-state`, `.segmented-control` | |
 
@@ -111,6 +112,7 @@ Bootstrap 5.3 CSS·JS는 모든 페이지에 들어 있다. 컴포넌트(carouse
 - **새 글 카드를 만들 때:** 카드 요소에 `data-vt-card`, 제목 요소에 `data-vt-title`을 붙인다. 제목 요소는 블록 요소여야 한다. 이름은 클릭 순간 `app.js`가 붙이므로 `view-transition-name`을 직접 쓰지 않는다. 한 페이지에 같은 이름이 둘이면 전환이 취소된다.
 - **허용하는 모션:** 호버 시 색 전환, 기능적 피드백(토스트, 스피너)까지만. OS의 "동작 줄이기"가 켜져 있으면 전환도 끈다.
 - **누름 피드백:** 버튼은 누르는 동안 색만 한 톤 바뀐다(`--primary-pressed`, 보조 버튼은 `--surface-dark`). 크기와 위치는 바꾸지 않는다.
+- **버튼 높이:** 기본 40px, 작은 것 32px 두 단계다. `<a>`든 `<button>`이든 같다. 화면마다 여백으로 다른 크기를 만들지 않는다. 입력(45px)과 같은 줄에 놓인 버튼·선택 상자는 줄을 `stretch`로 두어 그 높이에 맞춘다. 터치 기기에서는 `mobile.css`의 최소 크기(44px)가 우선한다.
 - **키보드 포커스:** 모든 요소가 같은 윤곽선(`2px solid var(--primary)`, 2px 띄움)을 쓴다. Bootstrap이 윤곽선을 지우는 곳(`.nav-link`)은 `theme.css`에서 되돌린다.
 - **입력칸 안내 문구:** `--text-muted`를 투명도 없이 쓴다.
 - **예외:** 홈 커버는 15초마다 자동으로 넘어간다(사용자 요청). 멈춤 버튼과 쉬는 조건을 반드시 함께 둔다(아래 "홈" 참고).

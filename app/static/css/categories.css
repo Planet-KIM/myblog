@@ -120,12 +120,6 @@
   margin-bottom: var(--space-md);
 }
 
-/* 작은 보조 버튼 (.btn-ghost 크기 변형) */
-.btn-sm-ghost {
-  padding: 0.35rem 0.8rem;
-  font-size: var(--fs-sm);
-}
-
 /* ── Search Input ───────────────────────────── */
 .cat-search-wrapper { position: relative; }
 

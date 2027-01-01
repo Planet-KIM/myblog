@@ -135,6 +135,11 @@
   --btn-radius: var(--radius-md);
   --input-radius: var(--radius-md);
 
+  /* Control heights — 버튼 높이는 두 단계 (큰 것은 홈의 가입 유도 하나뿐) */
+  --control-h: 2.5rem;    /* 40 — 기본 버튼 */
+  --control-h-sm: 2rem;   /* 32 — 작은 버튼 (.btn-sm) */
+  --control-h-lg: 3rem;   /* 48 — 큰 버튼 (.btn-lg) */
+
   /* Touch — smallest area a finger should hit (mobile.css, pointer: coarse) */
   --tap-min: 44px;
 
@@ -442,6 +447,10 @@ mark { background: rgba(var(--primary-rgb), 0.18); color: inherit; padding: 0 2p
 
 /* Buttons */
 .btn { border-radius: var(--btn-radius); font-weight: 600; }
+/* 높이를 --control-h* 에 맞춘다: 줄 높이(1.5em)와 테두리(2px)를 뺀 나머지가 위아래 여백 */
+.btn { --bs-btn-padding-y: calc((var(--control-h) - 1.5em - 2px) / 2); }
+.btn-sm { --bs-btn-padding-y: calc((var(--control-h-sm) - 1.5em - 2px) / 2); }
+.btn-lg { --bs-btn-padding-y: calc((var(--control-h-lg) - 1.5em - 2px) / 2); }
 .btn-primary {
   --bs-btn-bg: var(--primary);
   --bs-btn-border-color: var(--primary);

@@ -89,7 +89,7 @@
                   </div>
                   <div class="bookmark-actions">
                     <a href="/board/{{ post.id }}">게시글 열기</a>
-                    <button type="button" class="btn-ghost btn-unbookmark js-unbookmark-btn" data-post-id="{{ post.id }}">
+                    <button type="button" class="btn-ghost btn-sm btn-unbookmark js-unbookmark-btn" data-post-id="{{ post.id }}">
                       <i class="bi bi-bookmark-dash" aria-hidden="true"></i>북마크 해제
                     </button>
                   </div>
@@ -141,12 +141,12 @@
               <div class="api-purpose">{{ api.purpose }}</div>
               <div class="api-sample-label">cURL</div>
               <div class="api-sample-box" id="api-curl-{{ loop.index }}">{{ api.curl_example }}</div>
-              <button type="button" class="btn-ghost api-copy-btn js-copy-api" data-copy-target="api-curl-{{ loop.index }}">
+              <button type="button" class="btn-ghost btn-sm api-copy-btn js-copy-api" data-copy-target="api-curl-{{ loop.index }}">
                 cURL 복사
               </button>
               <div class="api-sample-label">fetch</div>
               <div class="api-sample-box" id="api-fetch-{{ loop.index }}">{{ api.fetch_example }}</div>
-              <button type="button" class="btn-ghost api-copy-btn js-copy-api" data-copy-target="api-fetch-{{ loop.index }}">
+              <button type="button" class="btn-ghost btn-sm api-copy-btn js-copy-api" data-copy-target="api-fetch-{{ loop.index }}">
                 fetch 복사
               </button>
             </article>
