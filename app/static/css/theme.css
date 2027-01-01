@@ -486,7 +486,7 @@ mark { background: rgba(var(--primary-rgb), 0.18); color: inherit; padding: 0 2p
 }
 .form-control::placeholder,
 input::placeholder,
-textarea::placeholder { color: var(--text-muted); opacity: 0.85; }
+textarea::placeholder { color: var(--text-muted); opacity: 1; } /* 투명도를 주면 AA(4.5:1) 아래로 떨어진다 */
 .form-control:focus,
 .form-select:focus {
   background-color: var(--surface);
