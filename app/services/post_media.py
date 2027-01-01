@@ -1,6 +1,21 @@
-"""Media found in a post body: the first image, used as a card thumbnail."""
+"""Media found in a post body: the first image (a card's thumbnail) and how many there are."""
 import html as html_module
 import re
+
+# A Markdown image ``![alt](url)`` or an ``<img>`` tag.
+_IMAGE = re.compile(r"!\[[^\]]*]\([^)]+\)|<img\b", re.IGNORECASE)
+
+
+def count_images(text: str) -> int:
+    """Count the images in a post body.
+
+    Args:
+        text: Markdown or HTML body.
+
+    Returns:
+        The number of Markdown images and ``<img>`` tags.
+    """
+    return len(_IMAGE.findall(text or ""))
 
 
 def extract_first_image(text: str):
