@@ -43,7 +43,8 @@
 
 /* Spell-check access: a note above the list, and a level select with its save button per account. */
 .admin-hint { font-size: var(--fs-sm); color: var(--text-muted); margin: calc(-1 * var(--space-sm)) 0 var(--space-md); }
-.admin-level-form { display: flex; align-items: center; gap: var(--space-xs); margin: 0; }
+/* stretch: the button takes the height of the select beside it */
+.admin-level-form { display: flex; align-items: stretch; gap: var(--space-xs); margin: 0; }
 .admin-level-form .form-select { width: auto; }
 
 /* Spell-check access requests: the requester's note kept as typed, then approve / reject forms. */

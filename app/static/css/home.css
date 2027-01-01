@@ -416,7 +416,7 @@
 
 .home-list-tools {
   display: flex;
-  align-items: center;
+  align-items: stretch;   /* 검색창과 정렬 선택이 같은 높이 */
   gap: var(--space-md);
   margin: var(--space-md) 0 var(--space-sm);
 }
@@ -438,8 +438,8 @@
 
 .home-search .form-control { padding-left: 2.4rem; }
 
-.home-sort { margin-left: auto; }
-.home-sort .form-select { width: auto; }
+.home-sort { margin-left: auto; display: flex; }
+.home-sort .form-select { width: auto; height: 100%; }
 
 .home-notice {
   margin: var(--space-sm) 0;
