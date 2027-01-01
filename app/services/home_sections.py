@@ -2,7 +2,9 @@
 
 Above the post list the home has three showcase sections: cover stories
 (the most read posts that have an image), "요즘 많이 읽는 글" (the next most
-read) and the magazine shelf (page-layout posts with an image). A post appears
+read) and the magazine shelf (page-layout posts with an image). "Most read"
+means read lately: views count for less as a post ages
+(``recent_reading_score``), so an old hit does not hold the cover for good. A post appears
 in at most one of them, and the list below leaves out what they already show.
 
 Two rules keep the home fair and worth opening. A showcase place goes only to
@@ -21,6 +23,7 @@ import html
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Optional, Protocol, Sequence
 
 from app.services.bilingual import pick_language
@@ -33,6 +36,8 @@ FALLBACK_TITLE_CHARS = 60
 COVER_LIMIT = 3
 POPULAR_LIMIT = 2
 MAGAZINE_LIMIT = 3
+#: Days after which a post's views count half as much for the showcase ranking.
+READING_HALF_LIFE_DAYS = 30
 #: Plain-text length a post's body needs for a showcase place.
 SHOWCASE_MIN_CHARS = 150
 #: Posts one author gets across the showcase sections before the cap loosens.
@@ -51,6 +56,8 @@ class LabelledPost(Protocol):
     has_own_title: bool
     page_count: int
     body_chars: int
+    view_count: int
+    created_at: datetime
 
 
 def own_title(title: Optional[str], show_title: Optional[bool] = True) -> Optional[str]:
@@ -242,6 +249,44 @@ class HomeShowcase:
         return {p.id for p in self.covers + self.popular + self.magazines}
 
 
+def recent_reading_score(views: int, age_days: float, half_life_days: float = READING_HALF_LIFE_DAYS) -> float:
+    """Weigh a post's views by how new the post is.
+
+    Args:
+        views: Total views of the post.
+        age_days: Days since the post was written (a negative age counts as 0).
+        half_life_days: Age at which the views count half as much.
+
+    Returns:
+        ``views`` halved once for every ``half_life_days`` of age.
+    """
+    return views * 0.5 ** (max(age_days, 0.0) / half_life_days)
+
+
+def rank_by_recent_reading(posts: Sequence[LabelledPost], now: datetime) -> list:
+    """Order posts for the showcase: most read lately first.
+
+    Args:
+        posts: Decorated posts (``view_count`` and ``created_at`` set).
+        now: The current time, in the same clock as ``created_at`` (time zone
+            information on either is ignored).
+
+    Returns:
+        The posts by ``recent_reading_score``, highest first; newer first on ties.
+    """
+    now = now.replace(tzinfo=None)
+
+    def age_days(post: LabelledPost) -> float:
+        """Return the post's age in days."""
+        return (now - post.created_at.replace(tzinfo=None)).total_seconds() / 86400
+
+    return sorted(
+        posts,
+        key=lambda p: (recent_reading_score(p.view_count, age_days(p)), p.created_at.replace(tzinfo=None)),
+        reverse=True,
+    )
+
+
 def spread_authors(ranked: Sequence[LabelledPost], limit: int, shown: Counter, cap: int) -> list:
     """Pick posts in rank order without letting one author take every place.
 
@@ -295,7 +340,8 @@ def pick_showcase(most_read: Sequence[LabelledPost], magazines: Sequence[Labelle
     spread by ``spread_authors`` with one count shared by the three sections.
 
     Args:
-        most_read: Posts ordered by views, most read first.
+        most_read: Posts ordered by reading, most read first
+            (``rank_by_recent_reading``).
         magazines: Magazine posts, newest first.
 
     Returns:

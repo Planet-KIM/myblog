@@ -41,6 +41,7 @@ from app.services.home_sections import (
     list_posts,
     page_count,
     pick_showcase,
+    rank_by_recent_reading,
     title_label,
 )
 from app.services.category_counts import collect_descendant_category_ids
@@ -500,7 +501,9 @@ def read_index(
     most_read: list[models.BoardPost] = []
     magazine_posts: list[models.BoardPost] = []
     if show_showcase:
-        most_read = (
+        # "많이 읽는 글" 후보: 조회수가 많은 글과 새 글을 함께 본다. 순위는 글을 꾸민 뒤
+        # rank_by_recent_reading 이 정한다 (조회수 × 최근 글 가중치).
+        most_viewed = (
             visible_posts_query(with_options=True)
             .outerjoin(models.PostStats, models.PostStats.post_id == models.BoardPost.id)
             .order_by(
@@ -510,6 +513,13 @@ def read_index(
             .limit(SHOWCASE_CANDIDATES)
             .all()
         )
+        newest = (
+            visible_posts_query(with_options=True)
+            .order_by(models.BoardPost.created_at.desc())
+            .limit(SHOWCASE_CANDIDATES)
+            .all()
+        )
+        most_read = list({p.id: p for p in most_viewed + newest}.values())
         magazine_posts = (
             visible_posts_query(with_options=True)
             .filter(models.BoardPost.content_blocks.isnot(None), models.BoardPost.content_blocks != "")
@@ -542,8 +552,9 @@ def read_index(
         ``display_title`` and ``has_own_title`` (a post without a title is
         named after the start of its body), ``preview`` (without the title it
         opens with; empty when the title was made from it), ``body_chars``
-        (length of the body as plain text), ``thumbnail``, ``page_count`` (0
-        unless it is a magazine), ``post_type`` and ``type_label``.
+        (length of the body as plain text), ``view_count``, ``thumbnail``,
+        ``page_count`` (0 unless it is a magazine), ``post_type`` and
+        ``type_label``.
 
         Args:
             post: The post to decorate.
@@ -559,6 +570,7 @@ def read_index(
         post.display_title = label.title
         post.preview = label.preview
         post.body_chars = len(plain)
+        post.view_count = post.stats.views if post.stats else 0
         post.page_count = page_count(post.content_blocks)
         post.thumbnail = extract_first_image(source)
         post.post_type = classify_post(len(plain), count_images(source), has_url(source))
@@ -568,7 +580,7 @@ def read_index(
         """Attach the remaining display attributes to a post the home shows, in place.
 
         Runs only on the posts that were picked. Sets ``reading_minutes``,
-        ``toc_count``, ``series_label``, ``like_count``, ``view_count``,
+        ``toc_count``, ``series_label``, ``like_count``,
         ``comment_count`` (always 0), ``discussion_score``,
         ``is_followed_category`` and ``is_followed_author``.
 
@@ -580,7 +592,6 @@ def read_index(
         post.toc_count = count_toc_headings(source)
         post.series_label = extract_series_label(post)
         post.like_count = post.stats.likes if post.stats else 0
-        post.view_count = post.stats.views if post.stats else 0
         post.comment_count = 0
         post.discussion_score = (post.like_count * 3) + (post.view_count // 20)
         post.is_followed_category = bool(current_user and post.category_id in followed_category_ids)
@@ -594,6 +605,7 @@ def read_index(
     for item in {p.id: p for p in posts + most_read + magazine_posts}.values():
         label_post(item)
 
+    most_read = rank_by_recent_reading(most_read, models.now_kst())
     showcase = pick_showcase(most_read, magazine_posts) if show_showcase else HomeShowcase()
     # 포털이 고르는 목록(최신·추천)은 한 작가의 글을 몇 편까지만 싣는다. 독자가 고른 목록
     # (검색, 카테고리, 팔로잉)은 순서 그대로 둔다.
