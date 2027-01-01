@@ -193,8 +193,8 @@ class ThemeManager {
     toggleBtn.innerHTML = this.theme === 'dark'
       ? '<i class="bi bi-sun"></i>'
       : '<i class="bi bi-moon"></i>';
-    toggleBtn.title = 'Toggle theme';
-    toggleBtn.setAttribute('aria-label', 'Toggle theme');
+    toggleBtn.title = '테마 전환';
+    toggleBtn.setAttribute('aria-label', '테마 전환');
 
     toggleBtn.addEventListener('click', () => this.toggle());
 
