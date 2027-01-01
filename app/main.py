@@ -21,6 +21,7 @@ from .config import settings
 from .routers import blog, board, admin, auth, upload, api, spellcheck
 from .services import csp
 from .services.csrf import is_cross_site
+from .services.site_info import current_year
 from .services.static_assets import asset_version
 from .services.upload_static import UploadSafeStaticFiles
 
@@ -79,6 +80,8 @@ async def lifespan(app: FastAPI):
 
 # ── 앱 인스턴스 ───────────────────────────────────────────
 app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
+# base.html 푸터의 연도: 템플릿이 렌더링할 때마다 request.app.state.current_year()로 부른다
+app.state.current_year = current_year
 
 # Starlette SessionMiddleware 의 기본 쿠키 이름 (로그인 상태 판단: no-store)
 SESSION_COOKIE = "session"
