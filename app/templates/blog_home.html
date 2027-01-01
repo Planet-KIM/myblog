@@ -6,8 +6,8 @@
   is_following (bool), total_posts (int), follower_count (int),
   categories (list), active_category (int|None), owner_series (list),
   posts (list[BoardPost]), current_page (int), total_pages (int).
-  Assets: static/css/blog_home.css, static/css/post_card.css,
-          static/js/blog_home.js (follow button)
+  Assets: static/css/blog_home.css, static/css/post_card.css (tiles from _card.html),
+          static/js/blog_home.js (follow button), static/js/plate_tint.js (plate tints)
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
 <link rel="alternate" type="application/rss+xml" title="{{ owner.blog_title or owner.display_name or ('@' ~ owner.handle) }} RSS" href="/@{{ owner.handle }}/rss">
 <link rel="stylesheet" href="{{ url_for('static', path='css/blog_home.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}?v={{ asset_ver('css/post_card.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -92,9 +92,9 @@
 
   <!-- Posts -->
   {% if posts %}
-  <div class="row g-3">
+  <div class="post-card-grid">
     {% for post in posts %}
-    {{ post_card(post, show_author=false) }}
+    {{ post_card(post, show_author=false, layout='tile', heading='h2') }}
     {% endfor %}
   </div>
 
@@ -122,5 +122,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', path='js/plate_tint.js') }}?v={{ asset_ver('js/plate_tint.js') }}"></script>
 <script src="{{ url_for('static', path='js/blog_home.js') }}"></script>
 {% endblock %}

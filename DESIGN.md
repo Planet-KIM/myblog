@@ -61,7 +61,7 @@ Bootstrap 5.3 CSS·JS는 모든 페이지에 들어 있다. 컴포넌트(carouse
 - 한 글은 한 구역에만 나온다. 아래 목록은 위 구역에 나온 글을 뺀다.
 - 제목이 없는 글은 본문 첫머리를 제목 자리에 본문 글꼴로 쓴다. 제목도 본문도 없는 글은 홈에 싣지 않는다.
 - 이미지는 자르지 않는다(`.plate`).
-  - `home.js`가 이미지 가장자리 색으로 남는 여백을 칠한다.
+  - `plate_tint.js`가 이미지 가장자리 색으로 남는 여백을 칠한다(홈, 블로그 홈, 검색, 태그).
   - 다크 모드에서는 `--media-edge`가 어두운 이미지의 테두리를 살짝 밝힌다.
 
 ## 공통 컴포넌트
@@ -74,8 +74,22 @@ Bootstrap 5.3 CSS·JS는 모든 페이지에 들어 있다. 컴포넌트(carouse
 | `.chip` (`.active`) | 태그·필터 |
 | `.badge-tint` (`-sea`/`-forest`/`-sunset`/`-rose`/`-violet`/`-amber`) | 카테고리·상태 라벨 |
 | `.btn-travel` / `.btn-ghost` | 주요 / 보조 버튼 (Bootstrap `.btn-primary`, `.btn-outline-secondary`도 같은 톤) |
-| `.travel-card` | 글 카드 (이름은 레거시, 주제 중립) |
+| `.post-card` (`.is-tile`) | 글 카드. 아래 "글 카드" 참고 |
 | `.page-card`, `.section-title`, `.empty-state`, `.segmented-control` | |
+
+## 글 카드
+
+글 목록은 어디서나 `_card.html`의 `post_card` 매크로 하나로 그린다. 스타일은 [`app/static/css/post_card.css`](app/static/css/post_card.css)에 있다. 화면마다 카드를 따로 만들지 않는다.
+
+- **부품과 순서:** 라벨(`카테고리 · 유형`, 비공개·새 글 배지) → 제목 → 요약 두 줄 → 메타(`작성자 · 날짜 · 조회 · 읽는 시간`) → 이미지.
+- **행(기본):** 글은 왼쪽, 4:3 썸네일은 오른쪽. 작성자가 여럿인 목록(홈, Archive, 검색, 태그)에 쓰고 `.post-card-list`로 감싼다.
+- **타일(`layout='tile'`):** 테두리 카드, 16:10 이미지가 위. 한 사람의 블로그 홈에만 쓰고 `.post-card-grid`(2열, 좁은 화면 1열)로 감싼다.
+- **작성자:** 작은 아바타와 함께 메타 맨 앞에 둔다. 블로그 홈에서는 뺀다(`show_author=false`).
+- **이미지:** 자르지 않는다(`.plate`). 이미지가 없으면 썸네일 칸 없이 글만 나온다.
+- **제목 태그:** 페이지의 제목 순서에 맞춰 `heading`으로 넘긴다(홈 `h3`, 그 밖 `h2`).
+- **카드 안에 더 넣을 것**(홈의 팔로우 버튼)은 `{% call post_card(post) %}` 블록으로 넘긴다.
+- Archive는 목록 데이터에 썸네일과 글 유형이 없어 지금은 라벨에 카테고리만 나오고 이미지가 없다.
+- `components.css`의 `.travel-card`는 이전 카드로, 더는 쓰지 않는다.
 
 ## 문구 규칙
 

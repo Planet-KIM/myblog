@@ -1,7 +1,7 @@
 /**
  * @file home.js — Main page (index) interaction layer
  * (검색 단축키, 좋아요/북마크/팔로우, 뉴스레터, 이어 읽기, 정렬 자동 적용,
- * 이미지 받침판 색, 커버 레일 넘기기, 맨 위 메뉴 선)
+ * 커버 레일 넘기기, 맨 위 메뉴 선. 이미지 받침판 색은 plate_tint.js)
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -223,68 +223,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.addEventListener('change', submitOnChange);
-})();
-
-/**
- * Colour each [data-plate] frame like the edges of its image.
- *
- * Home images are shown whole (object-fit: contain), so a frame of a different
- * shape leaves bars around them. When the four corners of the image share one
- * colour (a cover graphic, a diagram on white), the frame takes that colour
- * and the bars disappear into the picture; photos with busy edges keep the
- * default plate. Cross-origin images taint the canvas and are skipped.
- *
- * @returns {void}
- */
-(function setupPlateTint() {
-  const SAMPLE = 8;           // the image is shrunk to SAMPLE x SAMPLE pixels
-  const MAX_CORNER_SPREAD = 36; // corners further apart than this (per channel) = busy edge
-
-  const canvas = document.createElement('canvas');
-  canvas.width = SAMPLE;
-  canvas.height = SAMPLE;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return;
-
-  /**
-   * Average the corner pixels of a loaded image, if they agree.
-   *
-   * @param {HTMLImageElement} img - A loaded, same-origin image.
-   * @returns {?number[]} [r, g, b] of the edge, or null for busy or transparent edges.
-   */
-  function edgeColour(img) {
-    ctx.clearRect(0, 0, SAMPLE, SAMPLE);
-    ctx.drawImage(img, 0, 0, SAMPLE, SAMPLE);
-    const last = SAMPLE - 1;
-    const corners = [[0, 0], [last, 0], [0, last], [last, last]]
-      .map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
-    if (corners.some((px) => px[3] < 250)) return null;
-    const rgb = [0, 1, 2].map((c) => corners.map((px) => px[c]));
-    if (rgb.some((values) => Math.max(...values) - Math.min(...values) > MAX_CORNER_SPREAD)) return null;
-    return rgb.map((values) => Math.round(values.reduce((a, b) => a + b, 0) / values.length));
-  }
-
-  /**
-   * Set --plate-bg on the image's [data-plate] frame from its edge colour.
-   *
-   * @param {HTMLImageElement} img - An image inside a [data-plate] frame.
-   * @returns {void}
-   */
-  function tint(img) {
-    const plate = img.closest('[data-plate]');
-    if (!plate || !img.naturalWidth) return;
-    try {
-      const colour = edgeColour(img);
-      if (colour) plate.style.setProperty('--plate-bg', `rgb(${colour.join(', ')})`); // conventions: allow (CSS variable)
-    } catch (_error) {
-      // cross-origin image: the canvas is tainted, keep the default plate
-    }
-  }
-
-  document.querySelectorAll('[data-plate] img').forEach((img) => {
-    if (img.complete) tint(img);
-    else img.addEventListener('load', () => tint(img), { once: true });
-  });
 })();
 
 /**

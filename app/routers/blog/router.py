@@ -273,6 +273,28 @@ def detect_post_type(text: str) -> str:
     return "essay"
 
 
+# Post type (detect_post_type) → the label shown in a card's kicker.
+POST_TYPE_LABELS = {
+    "essay": "에세이",
+    "photo": "사진기록",
+    "link": "링크노트",
+    "note": "짧은메모",
+}
+DEFAULT_POST_TYPE_LABEL = POST_TYPE_LABELS["essay"]
+
+
+def post_type_label(post_type: str) -> str:
+    """Return the Korean kicker label for a post type.
+
+    Args:
+        post_type: A value returned by ``detect_post_type``.
+
+    Returns:
+        The label for that type, or the essay label for an unknown type.
+    """
+    return POST_TYPE_LABELS.get(post_type, DEFAULT_POST_TYPE_LABEL)
+
+
 def extract_key_sentence(text: str) -> str:
     """Pick a representative sentence from a post body.
 
@@ -557,12 +579,7 @@ def read_index(
         post.toc_count = toc_count
         post.series_label = extract_series_label(post)
         post.post_type = detect_post_type(source)
-        post.type_label = {
-            "essay": "에세이",
-            "photo": "사진기록",
-            "link": "링크노트",
-            "note": "짧은메모",
-        }.get(post.post_type, "에세이")
+        post.type_label = post_type_label(post.post_type)
         post.like_count = post.stats.likes if post.stats else 0
         post.view_count = post.stats.views if post.stats else 0
         post.comment_count = 0
@@ -1029,10 +1046,11 @@ def profile_edit_save(
 def _decorate_list_card(post: models.BoardPost) -> None:
     """Attach what ``_card.html`` shows to a post in a portal list.
 
-    Sets ``display_title`` and ``preview`` by the ``label_card`` rules (the
-    preview drops the title it opens with; a post without a title is named
-    after the start of its body, or "제목 없음" without any), plus
-    ``thumbnail``, ``reading_minutes`` and ``view_count``.
+    Sets ``display_title``, ``has_own_title`` and ``preview`` by the
+    ``label_card`` rules (the preview drops the title it opens with; a post
+    without a title is named after the start of its body, or "제목 없음"
+    without any), plus ``type_label`` (the kicker's post type), ``thumbnail``,
+    ``reading_minutes`` and ``view_count``.
 
     Args:
         post: The post to decorate; its ``stats`` should be loaded.
@@ -1040,7 +1058,9 @@ def _decorate_list_card(post: models.BoardPost) -> None:
     source = post.content_html or post.content or ""
     label = label_card(post.title, post.show_title, markdown_to_plain(source))
     post.display_title = label.title or UNTITLED_LABEL
+    post.has_own_title = label.has_own_title
     post.preview = label.preview
+    post.type_label = post_type_label(detect_post_type(source))
     post.thumbnail = extract_first_image(source)
     post.reading_minutes = estimate_reading_minutes(source)
     post.view_count = post.stats.views if post.stats else 0

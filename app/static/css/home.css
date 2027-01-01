@@ -2,25 +2,12 @@
    home.css — 포털 홈 (templates/index.html)
    Bootstrap 예제(Blog·Heroes·Album·Features)의 구조에 Planet KIM 토큰을 입힌다.
    토큰은 theme.css, 공용 컴포넌트(.eyebrow, .meta-row, .chip, .avatar,
-   .empty-state)는 components.css. 강조 카드의 옅은 그림자는 Bootstrap
+   .empty-state)는 components.css. 글 목록의 카드와 이미지 받침판(.plate)은 post_card.css. 강조 카드의 옅은 그림자는 Bootstrap
    .shadow-sm / .shadow (theme.css 가 --shadow-card / --shadow-md 로 연결).
    호버는 색만 바뀌고, 떠오르기·확대·장식 애니메이션은 없다.
    ============================================================ */
 
-/* ─── 공통: 이미지를 자르지 않고 받치는 판 ─────────────────────── */
-/* home.js 가 이미지 가장자리 색을 --plate-bg 로 넣어, 남는 여백이 그림과 이어진다 */
-.plate {
-  display: block;
-  overflow: hidden;
-  background: var(--plate-bg, var(--surface-light));
-}
-
-.plate img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+/* 이미지를 자르지 않고 받치는 판(.plate)과 글 목록의 카드(.post-card)는 post_card.css */
 
 /* 작은 섹션 이름 + 아래 가는 선 */
 .home-label {
@@ -470,62 +457,7 @@
 .home-notice a { color: var(--primary); font-weight: 600; }
 
 /* 글 한 줄: 글자 + (이미지가 있으면) 오른쪽 썸네일 — 빈 상자를 만들지 않는다 */
-.post-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-  padding: var(--space-lg) 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.post-row.has-thumb { grid-template-columns: minmax(0, 1fr) 11.25rem; }
-/* 이미지가 깨져 썸네일 칸이 숨겨지면(image-fallback.js) 글자만의 줄로 */
-.post-row.has-thumb:has(> .post-row-thumb[hidden]) { grid-template-columns: minmax(0, 1fr); }
-
-.post-row-title {
-  margin: var(--space-sm) 0;
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  line-height: var(--lh-tight);
-}
-
-.post-row-title a {
-  color: var(--text-primary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-.post-row:hover .post-row-title a { color: var(--primary); }
-
-.post-row-dek {
-  margin: 0 0 var(--space-sm);
-  color: var(--text-main);
-  line-height: var(--lh-snug);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.post-row-thumb {
-  align-self: start;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-/* 줄 전체가 링크(.stretched-link)라서, 안의 링크·버튼만 그 위로 올린다 */
-.post-row .meta-row a,
-.post-row-follow { position: relative; z-index: 2; }
-
-.post-row-follow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-top: var(--space-sm);
-}
-
+/* 글 목록의 줄은 공용 글 카드(.post-card, post_card.css). 아래는 그 안에 넣는 팔로우 버튼 */
 .inline-follow-btn {
   display: inline-flex;
   align-items: center;
@@ -776,10 +708,6 @@
   .home-list-tools { flex-wrap: wrap; }
   .home-search { max-width: none; flex-basis: 100%; }
   .home-sort { margin-left: 0; }
-
-  .post-row.has-thumb { grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--space-md); }
-  .post-row-title { font-size: var(--fs-md); }
-  .post-row-dek { display: none; }
 
   .home-features > h2 { font-size: var(--fs-lg); }
 }

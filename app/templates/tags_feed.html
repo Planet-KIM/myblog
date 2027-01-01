@@ -3,7 +3,8 @@
   post cards and pagination.
   Context: tag (Tag), popular_tags (list[Tag]), posts (list[BoardPost]),
   total_posts (int), current_page (int), total_pages (int).
-  Assets: static/css/post_card.css (cards from _card.html), static/css/tags_feed.css
+  Assets: static/css/post_card.css (rows from _card.html), static/css/tags_feed.css,
+          static/js/plate_tint.js (plate tints)
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
@@ -13,7 +14,7 @@
 {% block extra_head %}
 {# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
 <link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}?v={{ asset_ver('css/post_card.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/tags_feed.css') }}">
 {% endblock %}
 
@@ -34,9 +35,9 @@
   {% endif %}
 
   {% if posts %}
-  <div class="row g-3">
+  <div class="post-card-list">
     {% for post in posts %}
-    {{ post_card(post, show_author=true) }}
+    {{ post_card(post, heading='h2') }}
     {% endfor %}
   </div>
 
@@ -59,4 +60,8 @@
   </div>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', path='js/plate_tint.js') }}?v={{ asset_ver('js/plate_tint.js') }}"></script>
 {% endblock %}

@@ -12,16 +12,19 @@
   following_empty, followed_author_ids, current_user. Each post carries
   display_title / has_own_title / preview / thumbnail / page_count and the other
   fields set by enrich_post in app/routers/blog/router.py.
-  Assets: static/css/home.css, static/js/home.js (cover rail, plate tints, top-of-page
-  nav line; image fallbacks come from base.html).
+  Assets: static/css/home.css, static/css/post_card.css (list rows from _card.html and
+  the image plate), static/js/home.js (cover rail, top-of-page nav line),
+  static/js/plate_tint.js (plate tints); image fallbacks come from base.html.
 #}
 {% extends "base.html" %}
+{% from "_card.html" import post_card %}
 {% block title %}Planet KIM — 홈{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
 {% block extra_head %}
 {# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
 <link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}?v={{ asset_ver('css/post_card.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/home.css') }}?v={{ asset_ver('css/home.css') }}">
 {% endblock %}
 
@@ -41,7 +44,7 @@
 
 {#
   plate_image(p, eager): the post's thumbnail shown whole (never cropped) on a
-  plate that home.js tints to the image's edge colour.
+  plate that plate_tint.js tints to the image's edge colour.
 #}
 {% macro plate_image(p, eager=false) -%}
 <img src="{{ p.thumbnail }}" alt="" decoding="async" loading="{{ 'eager' if eager else 'lazy' }}"
@@ -241,47 +244,24 @@
     <p class="home-notice">아직 팔로우한 작성자나 카테고리가 없습니다. 아래 글의 팔로우 버튼이나 오늘의 작가에서 시작해 보세요.</p>
     {% endif %}
 
-    <div class="post-list">
+    <div class="post-list post-card-list">
       {% for post in posts %}
-      <article class="post-row{% if post.thumbnail %} has-thumb{% endif %}" data-vt-card>
-        <div class="post-row-text">
-          {{ kicker(post) }}
-          <h3 class="post-row-title{% if not post.has_own_title %} is-untitled{% endif %}" data-vt-title>
-            <a href="/board/{{ post.id }}" class="stretched-link">{{ post.display_title }}</a>
-          </h3>
-          {% if post.preview %}<p class="post-row-dek">{{ post.preview }}</p>{% endif %}
-          <div class="meta-row">
-            {% if post.user and post.user.handle %}
-            <a href="/@{{ post.user.handle }}" class="post-row-author">{{ author_name(post) }}</a>
-            {% else %}
-            <span>{{ author_name(post) }}</span>
-            {% endif %}
-            <span>{{ post.created_at.strftime("%Y.%m.%d") }}</span>
-            <span>{{ post.reading_minutes }}분</span>
-            {% if post.like_count %}<span>좋아요 {{ post.like_count }}</span>{% endif %}
-            {% if post.series_label %}<span>{{ post.series_label }}</span>{% endif %}
-          </div>
-          {% if current_user %}
-          <div class="post-row-follow">
-            {% if post.category %}
-            <button type="button" class="inline-follow-btn js-follow-category-btn {% if post.is_followed_category %}active{% endif %}"
-                    data-category-id="{{ post.category.id }}">
-              <i class="bi bi-plus" aria-hidden="true"></i>{{ post.category.name }} 팔로우
-            </button>
-            {% endif %}
-            {% if post.user_id != current_user.id %}
-            <button type="button" class="inline-follow-btn js-follow-author-btn {% if post.is_followed_author %}active{% endif %}"
-                    data-author-id="{{ post.user_id }}">
-              <i class="bi bi-plus" aria-hidden="true"></i>작성자 팔로우
-            </button>
-            {% endif %}
-          </div>
-          {% endif %}
-        </div>
-        {% if post.thumbnail %}
-        <div class="post-row-thumb plate" data-plate>{{ plate_image(post) }}</div>
+      {% call post_card(post) %}
+        {% if current_user %}
+        {% if post.category %}
+        <button type="button" class="inline-follow-btn js-follow-category-btn {% if post.is_followed_category %}active{% endif %}"
+                data-category-id="{{ post.category.id }}">
+          <i class="bi bi-plus" aria-hidden="true"></i>{{ post.category.name }} 팔로우
+        </button>
         {% endif %}
-      </article>
+        {% if post.user_id != current_user.id %}
+        <button type="button" class="inline-follow-btn js-follow-author-btn {% if post.is_followed_author %}active{% endif %}"
+                data-author-id="{{ post.user_id }}">
+          <i class="bi bi-plus" aria-hidden="true"></i>작성자 팔로우
+        </button>
+        {% endif %}
+        {% endif %}
+      {% endcall %}
       {% else %}
       <div class="empty-state">
         <i class="bi bi-journal-text empty-state-icon" aria-hidden="true"></i>
@@ -414,5 +394,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', path='js/plate_tint.js') }}?v={{ asset_ver('js/plate_tint.js') }}"></script>
 <script src="{{ url_for('static', path='js/home.js') }}?v={{ asset_ver('js/home.js') }}"></script>
 {% endblock %}

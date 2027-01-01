@@ -1,6 +1,7 @@
 /**
  * board_list_writer.css: archive page (/board/) — page header, search, filter
- * sidebar (chips on mobile), story list and pagination.
+ * sidebar (chips on mobile), the list frame and pagination. The rows themselves are
+ * the shared post card (static/css/post_card.css).
  * Used by templates/board_list_writer.html. Relies on theme tokens only.
  */
 
@@ -163,53 +164,7 @@
   transition: opacity var(--transition-fast);
 }
 
-.story-card {
-  padding: var(--space-lg) 0;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.story-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-sm);
-}
-
-.story-title {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 600;
-  line-height: var(--lh-snug);
-  color: var(--text-primary);
-  text-decoration: none;
-  margin-bottom: var(--space-xs);
-  transition: color var(--transition-fast);
-}
-
-.story-card:hover .story-title,
-.story-title:hover { color: var(--primary); }
-
-.story-preview {
-  font-size: var(--fs-base);
-  line-height: 1.65;
-  color: var(--text-muted);
-  margin: 0 0 var(--space-sm);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.story-meta .byline-author {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.story-meta a { position: relative; z-index: 2; }
+/* The rows are the shared post card (.post-card, post_card.css). */
 
 /* Pagination (.page-link 은 board_list_writer.js 가 참조) */
 .stories-container .pagination {
@@ -293,9 +248,4 @@
 
   .tree-child { padding-left: 0.8rem; }
   .tree-child::before { display: none; }
-
-  .story-title { font-size: var(--fs-md); }
-
-  .story-meta .byline-author { flex-basis: 100%; }
-  .story-meta .byline-author + *::before { content: none; margin: 0; }
 }

@@ -1,65 +1,87 @@
 {#
-  _card.html: post card macro shared by the portal lists (blog home, tag feed,
-  search).
-  Macro: post_card(post, show_author=true) renders one Bootstrap grid column
-  with a whole-card link, optional thumbnail, optional author row (avatar ringed
-  in the author's accent color), category/private badges, title, preview and
-  meta (date, views, reading time).
-    post: BoardPost with the list extras the routes attach (thumbnail,
-          display_title, preview/preview_html, view_count, reading_minutes,
-          user, category; blog router _decorate_list_card).
-    show_author: render the author row (false on the author's own blog home).
+  _card.html: the one post card of the portal lists (home, archive, blog home,
+  tag feed, search).
+
+  Macro: post_card(post, show_author=true, layout='row', heading='h3', now=none)
+  renders one <article class="post-card">: a kicker ("category · type" plus the
+  private / new badges), the title (the whole card links to the post), a
+  two-line summary, a meta row (author · date · views · reading time, then likes
+  and the series label when the post carries them) and the thumbnail, shown
+  whole on a plate.
+    post: BoardPost with the list extras a route attaches. Required:
+          display_title, reading_minutes. Optional: preview or preview_html
+          (search highlights), thumbnail, type_label, has_own_title (false
+          styles the title as body text), view_count (falls back to
+          post.stats.views), like_count, series_label.
+    show_author: render the author with a small avatar ringed in the author's
+          accent colour (false on the author's own blog home).
+    layout: 'row' (text left, 4:3 thumbnail right) or 'tile' (bordered card,
+          16:10 image on top) for the blog home grid.
+    heading: tag of the title, so it follows the page's heading order.
+    now: current datetime; when given, posts under a day old get a "새 글" badge.
+  Called with {% call post_card(post) %}…{% endcall %}, the block is rendered
+  under the meta row (home: follow buttons).
+
+  Wrap rows in .post-card-list and tiles in .post-card-grid.
   Assets: static/css/post_card.css (link it from every page that imports this
-  macro); image fallbacks via data-img-fallback (image-fallback.js, base.html).
+  macro); static/js/plate_tint.js colours the plate behind each thumbnail
+  ([data-plate]); image fallbacks via data-img-fallback (image-fallback.js,
+  base.html). The title carries data-vt-title and the card data-vt-card for
+  the view transition into the post (app.js).
 #}
-{# 포털 리스트(블로그 홈·태그 피드·검색) 공용 포스트 카드.
-   여러 페이지에서 루프로 호출되므로 <style> 없이 공용 클래스(components.css)와
-   Bootstrap 유틸리티만 쓴다. 홈(bento)·아카이브(story-card)는 전용 디자인. #}
-{% macro post_card(post, show_author=true) %}
-    <div class="col-12 col-md-6">
-      <article class="travel-card h-100" data-vt-card>
-        {# 카드 전체 클릭: 오버레이(z-2)가 본문 위, 작성자 링크(z-3)만 그 위 #}
-        <a href="/board/{{ post.id }}" class="card-link-overlay z-2" aria-label="{{ post.display_title }}"></a>
-        {% if post.thumbnail %}
-        <div class="card-img-wrap ratio ratio-21x9 border-bottom">
-          <img src="{{ post.thumbnail }}" class="card-img object-fit-cover rounded-0" alt="" loading="lazy"
-               data-img-fallback="hide-parent">
-        </div>
-        {% endif %}
-        <div class="card-body">
-          {% if show_author and post.user and post.user.handle %}
-          {% set _an = post.user.display_name or post.user.blog_title %}
-          <a href="/@{{ post.user.handle }}" class="pc-author d-inline-flex align-items-center gap-2 mb-3 text-decoration-none mw-100 z-3">
-            {% if post.user.avatar_url %}
-            <img src="{{ post.user.avatar_url }}" alt="" class="avatar avatar-sm" data-img-fallback="hide"
-                 {% if post.user.accent_color %}style="--pc-accent: {{ post.user.accent_color }};"{% endif %}>
-            {% else %}
-            <span class="avatar avatar-sm"
-                  {% if post.user.accent_color %}style="--pc-accent: {{ post.user.accent_color }};"{% endif %}>{{ (post.user.display_name or post.user.handle)[0]|upper }}</span>
-            {% endif %}
-            <span class="fw-semibold small text-body-emphasis text-truncate">{{ _an or ('@' ~ post.user.handle) }}</span>
-            {% if _an %}<span class="small text-muted text-nowrap">@{{ post.user.handle }}</span>{% endif %}
-          </a>
-          {% endif %}
-          {% if post.category or post.is_private %}
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            {% if post.category %}<span class="eyebrow">{{ post.category.name }}</span>{% endif %}
-            {% if post.is_private %}<span class="badge-tint badge-tint-rose"><i class="bi bi-lock"></i>비공개</span>{% endif %}
-          </div>
-          {% endif %}
-          <h3 class="card-title" data-vt-title>
-            <a href="/board/{{ post.id }}">
-              {{ post.display_title }}
-            </a>
-          </h3>
-          {# 미리보기는 서버에서 180자로 잘림 → 페이드 마스크(.card-preview::after) 없이 그대로 표시 #}
-          <p class="pc-preview small text-body flex-grow-1 mb-3">{% if post.preview_html %}{{ post.preview_html|safe }}{% else %}{{ post.preview }}{% endif %}</p>
-          <div class="meta-row small">
-            <span>{{ post.created_at.strftime("%Y.%m.%d") }}</span>
-            <span>조회 {{ post.view_count }}</span>
-            {% if post.reading_minutes %}<span>{{ post.reading_minutes }}분</span>{% endif %}
-          </div>
-        </div>
-      </article>
+{% macro post_card(post, show_author=true, layout='row', heading='h3', now=none) %}
+{%- set _views = post.view_count if post.view_count is defined else (post.stats.views if post.stats else 0) -%}
+{%- set _untitled = post.has_own_title is defined and not post.has_own_title -%}
+{%- set _is_new = now and (now - post.created_at).days < 1 -%}
+<article class="post-card{% if post.thumbnail %} has-thumb{% endif %}{% if layout == 'tile' %} is-tile{% endif %}" data-vt-card>
+  <div class="post-card-text">
+    {% if post.category or post.type_label or post.is_private or _is_new %}
+    <div class="post-card-kicker">
+      {% if post.category or post.type_label %}
+      <span class="eyebrow">{% if post.category %}{{ post.category.name }}{% endif %}{% if post.category and post.type_label %} · {% endif %}{% if post.type_label %}{{ post.type_label }}{% endif %}</span>
+      {% endif %}
+      {% if post.is_private %}<span class="badge-tint"><i class="bi bi-lock" aria-hidden="true"></i>비공개</span>{% endif %}
+      {% if _is_new %}<span class="badge-tint badge-tint-emerald">새 글</span>{% endif %}
     </div>
+    {% endif %}
+    <{{ heading }} class="post-card-title{% if _untitled %} is-untitled{% endif %}" data-vt-title>
+      <a href="/board/{{ post.id }}" class="stretched-link">{{ post.display_title }}</a>
+    </{{ heading }}>
+    {% if post.preview_html %}
+    <p class="post-card-dek">{{ post.preview_html|safe }}</p>
+    {% elif post.preview %}
+    <p class="post-card-dek">{{ post.preview }}</p>
+    {% endif %}
+    <div class="meta-row">
+      {% if show_author %}
+      {% set _has_blog = post.user and post.user.handle %}
+      {% set _name = (post.user.display_name or ('@' ~ post.user.handle)) if _has_blog else (post.author or '').split('@')[0] %}
+      {% if _has_blog %}<a href="/@{{ post.user.handle }}" class="post-card-author">{% else %}<span class="post-card-author">{% endif %}
+        {% if post.user and post.user.avatar_url %}
+        <img src="{{ post.user.avatar_url }}" alt="" class="avatar avatar-sm" data-img-fallback="hide"
+             {% if post.user.accent_color %}style="--pc-accent: {{ post.user.accent_color }};"{% endif %}>
+        {% else %}
+        <span class="avatar avatar-sm" aria-hidden="true"
+              {% if post.user and post.user.accent_color %}style="--pc-accent: {{ post.user.accent_color }};"{% endif %}>{{ (_name or '?').lstrip('@')[0]|upper }}</span>
+        {% endif %}
+        {{ _name }}
+      {% if _has_blog %}</a>{% else %}</span>{% endif %}
+      {% endif %}
+      <time datetime="{{ post.created_at.strftime('%Y-%m-%d') }}">{{ post.created_at.strftime('%Y.%m.%d') }}</time>
+      <span>조회 {{ _views }}</span>
+      {% if post.reading_minutes %}<span>{{ post.reading_minutes }}분</span>{% endif %}
+      {% if post.like_count %}<span>좋아요 {{ post.like_count }}</span>{% endif %}
+      {% if post.series_label %}<span>{{ post.series_label }}</span>{% endif %}
+    </div>
+    {% set _extra = caller() if caller else '' %}
+    {% if _extra|trim %}
+    <div class="post-card-extra">{{ _extra }}</div>
+    {% endif %}
+  </div>
+  {% if post.thumbnail %}
+  <div class="post-card-thumb plate" data-plate>
+    <img src="{{ post.thumbnail }}" alt="" decoding="async" loading="lazy" data-img-fallback="hide-parent">
+  </div>
+  {% endif %}
+</article>
 {% endmacro %}
