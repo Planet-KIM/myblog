@@ -21,6 +21,7 @@ from .config import settings
 from .routers import blog, board, admin, auth, upload, api, spellcheck
 from .services import csp
 from .services.csrf import is_cross_site
+from .services.session_user import load_session_user
 from .services.site_info import current_year
 from .services.static_assets import asset_version
 from .services.upload_static import UploadSafeStaticFiles
@@ -202,6 +203,22 @@ templates = Jinja2Templates(directory="app/templates")
 templates.env.globals["asset_ver"] = asset_version
 
 
+def _error_page(request: Request, template: str, status_code: int, **context):
+    """Render an error template with the logged-in user, so the menu matches.
+
+    Args:
+        request: The request that failed.
+        template: Error template name (``"404.html"`` and the like).
+        status_code: HTTP status of the response.
+        **context: Extra template variables.
+
+    Returns:
+        The template response with ``status_code``.
+    """
+    context.update(request=request, current_user=load_session_user(request))
+    return templates.TemplateResponse(request, template, context, status_code=status_code)
+
+
 @app.exception_handler(404)
 async def not_found_exception_handler(request: Request, _exc):
     """Render the 404 page for any unmatched route or raised 404.
@@ -213,7 +230,7 @@ async def not_found_exception_handler(request: Request, _exc):
     Returns:
         The ``404.html`` template response with status 404.
     """
-    return templates.TemplateResponse(request, "404.html", {"request": request}, status_code=404)
+    return _error_page(request, "404.html", 404)
 
 
 @app.exception_handler(500)
@@ -227,7 +244,7 @@ async def internal_error_exception_handler(request: Request, _exc):
     Returns:
         The ``500.html`` template response with status 500.
     """
-    return templates.TemplateResponse(request, "500.html", {"request": request}, status_code=500)
+    return _error_page(request, "500.html", 500)
 
 
 def _is_api_request(request: Request) -> bool:
@@ -258,9 +275,7 @@ async def forbidden_exception_handler(request: Request, exc):
     detail = getattr(exc, "detail", "접근 권한이 없습니다.")
     if _is_api_request(request):
         return JSONResponse(status_code=403, content={"detail": detail})
-    return templates.TemplateResponse(
-        request, "403.html", {"request": request}, status_code=403
-    )
+    return _error_page(request, "403.html", 403)
 
 
 @app.exception_handler(429)
@@ -269,9 +284,7 @@ async def too_many_requests_handler(request: Request, exc):
     detail = getattr(exc, "detail", "요청이 너무 많습니다. 잠시 후 다시 시도해주세요.")
     if _is_api_request(request):
         return JSONResponse(status_code=429, content={"detail": detail})
-    return templates.TemplateResponse(
-        request, "429.html", {"request": request, "detail": detail}, status_code=429
-    )
+    return _error_page(request, "429.html", 429, detail=detail)
 
 
 app.include_router(auth.router)
