@@ -184,6 +184,17 @@
   border-radius: var(--radius-md);
 }
 
+/* Figures: an image with a caption under it (the caption carries the source). */
+.markdown-content figure { margin: 2.2em 0; }
+.markdown-content figure img { margin: 0 auto; }
+.markdown-content figcaption {
+  margin-top: var(--space-sm);
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  color: var(--text-muted);
+}
+
 /* Tables */
 .markdown-content table {
   display: block;
