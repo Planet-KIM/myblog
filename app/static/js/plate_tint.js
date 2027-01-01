@@ -1,7 +1,8 @@
 /**
  * @file Plate tint: colour the frame behind an uncropped image like the image's edges.
  * Loaded by every page that shows post cards or showcase images on a plate
- * (templates/index.html, blog_home.html, search.html, tags_feed.html).
+ * (templates/index.html, board_list_writer.html, blog_home.html, search.html,
+ * tags_feed.html).
  * Pairs with the .plate rules in static/css/post_card.css, which read --plate-bg.
  */
 
@@ -69,8 +70,20 @@
     }
   }
 
+  /**
+   * Tint the frame of an image that has just loaded.
+   *
+   * @param {Event} event - A load event seen while it travels down to its target.
+   * @returns {void}
+   */
+  function onImageLoad(event) {
+    if (event.target instanceof HTMLImageElement) tint(event.target);
+  }
+
+  // load does not bubble, so it is caught on the way down. This also covers
+  // images added after this script ran (the archive list reloads in place).
+  document.addEventListener('load', onImageLoad, true);
   document.querySelectorAll('[data-plate] img').forEach((img) => {
     if (img.complete) tint(img);
-    else img.addEventListener('load', () => tint(img), { once: true });
   });
 })();

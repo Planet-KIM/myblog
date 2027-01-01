@@ -50,6 +50,8 @@ from app.services.seo import post_jsonld, breadcrumb_jsonld, post_meta
 from app.services.static_assets import asset_version
 from app.services.bilingual import has_pairs, pick_language
 from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, strip_tags
+from app.services.post_media import extract_first_image
+from app.services.post_type import detect_post_type, post_type_label
 from app.services.reading_time import estimate_reading_minutes
 from app.services.home_sections import UNTITLED_LABEL, header_shows_title, label_card, title_label
 from app.services.post_links import (
@@ -1557,13 +1559,17 @@ def board_list(
 
     posts = query.offset((page - 1) * size).limit(size).all()
 
-    # 카드 제목·미리보기(홈과 같은 규칙: 미리보기는 앞의 제목을 빼고, 제목 없는 글은 본문 첫머리로)와
-    # 읽기 시간(글 상세와 같은 계산)
+    # 카드 제목·미리보기(홈과 같은 규칙: 미리보기는 앞의 제목을 빼고, 제목 없는 글은 본문 첫머리로),
+    # 읽기 시간(글 상세와 같은 계산), 글 유형 라벨과 썸네일(다른 목록의 카드와 같은 규칙)
     for post in posts:
+        source = post.content_html or post.content or ""
         label = label_card(post.title, post.show_title, create_preview(post.content_html, post.content))
         post.display_title = label.title or UNTITLED_LABEL
+        post.has_own_title = label.has_own_title
         post.preview = label.preview
-        post.reading_minutes = estimate_reading_minutes(post.content_html or post.content or "")
+        post.type_label = post_type_label(detect_post_type(source))
+        post.thumbnail = extract_first_image(source)
+        post.reading_minutes = estimate_reading_minutes(source)
 
     return templates.TemplateResponse(
         request,

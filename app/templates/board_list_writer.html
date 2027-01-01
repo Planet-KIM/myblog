@@ -1,11 +1,13 @@
 {#
   board_list_writer.html: archive of every public post (/board/) — search,
   feed/sort/category filters (re-rendered in place by AJAX) and the story list.
-  Context: posts (each with display_title, preview and reading_minutes from
-  the route), categories, selected_scope/sort/category_id, search_query,
-  current_page, total_pages, current_time.
+  Context: posts (each with display_title, has_own_title, preview, type_label,
+  thumbnail and reading_minutes from the route), categories,
+  selected_scope/sort/category_id, search_query, current_page, total_pages,
+  current_time.
   Assets: static/css/board_list_writer.css, static/css/post_card.css (rows from
-          _card.html), static/js/board_list_writer.js (filters)
+          _card.html), static/js/plate_tint.js (thumbnail plate colours),
+          static/js/board_list_writer.js (filters)
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
@@ -143,5 +145,6 @@
   </div>
 </div>
 
-<script src="{{ url_for('static', path='js/board_list_writer.js') }}?v=2"></script>
+<script src="{{ url_for('static', path='js/plate_tint.js') }}?v={{ asset_ver('js/plate_tint.js') }}"></script>
+<script src="{{ url_for('static', path='js/board_list_writer.js') }}?v={{ asset_ver('js/board_list_writer.js') }}"></script>
 {% endblock %}
