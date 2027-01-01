@@ -173,7 +173,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  height: 36px;
+  height: var(--control-h);   /* 이 화면의 다른 버튼(블로그 방문, 댓글 등록)과 같은 높이 */
   padding: 0 0.85rem;
   border: 1px solid var(--border-dark);
   border-radius: var(--btn-radius);
@@ -202,7 +202,7 @@
 }
 
 .btn-action-share {
-  min-width: 36px;
+  min-width: var(--control-h);
   padding: 0 0.6rem;
 }
 

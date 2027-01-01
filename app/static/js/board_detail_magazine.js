@@ -205,8 +205,10 @@
     // Nav bar
     const navBar  = document.createElement('div'); navBar.className = 'page-nav-bar';
     const prevBtn = document.createElement('button'); prevBtn.className = 'page-nav-btn'; prevBtn.innerHTML = '&#8249;';
+    prevBtn.type = 'button'; prevBtn.setAttribute('aria-label', '이전 쪽');
     const counter = document.createElement('div');   counter.className = 'page-counter';
     const nextBtn = document.createElement('button'); nextBtn.className = 'page-nav-btn'; nextBtn.innerHTML = '&#8250;';
+    nextBtn.type = 'button'; nextBtn.setAttribute('aria-label', '다음 쪽');
     navBar.appendChild(prevBtn); navBar.appendChild(counter); navBar.appendChild(nextBtn);
     root.appendChild(navBar);
 
@@ -215,6 +217,8 @@
     const dots = pages.map((_, i) => {
       const d = document.createElement('button');
       d.className = 'page-dot' + (i === 0 ? ' active' : '');
+      d.type = 'button';
+      d.setAttribute('aria-label', `${i + 1}쪽으로 이동`);
       d.addEventListener('click', () => goTo(viewOfPage(i)));
       dotsBar.appendChild(d);
       return d;

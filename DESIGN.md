@@ -32,7 +32,7 @@
 | | `--font-mono` Fira Code | **코드에만** |
 | 글자 크기 | `--fs-xs` 12 · `--fs-sm` 14 · `--fs-base` 16 · `--fs-md` 18 · `--fs-lg` 22 · `--fs-xl` 28 · `--fs-2xl` 36 · `--fs-3xl` 36–52 | |
 | 간격 | `--space-xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32 · `2xl` 48 · `3xl` 72 | |
-| 버튼 높이 | `--control-h` 40 (기본) · `--control-h-sm` 32 (`.btn-sm`) · `--control-h-lg` 48 (`.btn-lg`, 홈의 가입 유도 하나) | |
+| 버튼 높이 | `--control-h` 40 (기본) · `--control-h-sm` 32 (`.btn-sm`) · `--control-h-lg` 48 (`.btn-lg`, 홈의 가입 유도 하나). 글 상세의 수정·삭제·공유 버튼(`.btn-action`)도 40 | |
 | 모서리 | `--radius-sm` 4 (배지) · `--radius-md` 8 (버튼·입력) · `--radius-lg` 12 (카드) · `--radius-full` (아바타·칩) | |
 | 그림자 | `--shadow-sm/md/lg` | 메뉴·모달처럼 **떠 있는 요소** |
 | | `--shadow-card` | 테두리 위에 아주 옅게 얹는 **강조 카드** (Bootstrap `.shadow-sm`) |

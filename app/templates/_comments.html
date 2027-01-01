@@ -9,7 +9,7 @@
     {% if current_user and current_user.id != post.user_id %}
     <form method="post" action="/board/{{ post.id }}/report"
           data-confirm="이 글을 신고하시겠어요?">
-      <button type="submit" class="comment-icon-btn"><i class="bi bi-flag"></i> 글 신고</button>
+      <button type="submit" class="comment-icon-btn"><i class="bi bi-flag" aria-hidden="true"></i> 글 신고</button>
     </form>
     {% endif %}
   </div>
@@ -48,7 +48,7 @@
   <div class="comment-form">
     {% if current_user %}
     <form method="post" action="/board/{{ post.id }}/comment">
-      <textarea name="body" rows="3" maxlength="2000" required placeholder="댓글을 입력하세요" class="form-control"></textarea>
+      <textarea name="body" rows="3" maxlength="2000" required placeholder="댓글을 입력하세요" class="form-control" aria-label="댓글 내용"></textarea>
       <div class="comment-form-actions">
         <button type="submit" class="btn-travel">댓글 등록</button>
       </div>

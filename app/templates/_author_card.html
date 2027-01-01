@@ -18,8 +18,10 @@
   <div class="author-card-main">
     <span class="eyebrow">Written by</span>
     <div class="mt-1">
-      <a href="/@{{ post.user.handle }}" class="author-card-name">{{ post.user.blog_title or post.user.display_name or ('@' ~ post.user.handle) }}</a>
-      <span class="author-card-handle">@{{ post.user.handle }}</span>
+      {# A blog without a name is shown by its handle, once. #}
+      {% set _name = post.user.blog_title or post.user.display_name %}
+      <a href="/@{{ post.user.handle }}" class="author-card-name">{{ _name or ('@' ~ post.user.handle) }}</a>
+      {% if _name %}<span class="author-card-handle">@{{ post.user.handle }}</span>{% endif %}
     </div>
     {% if post.user.bio %}<p class="author-card-bio">{{ post.user.bio }}</p>{% else %}<div class="mb-3"></div>{% endif %}
     <a href="/@{{ post.user.handle }}" class="btn-ghost">블로그 방문</a>
