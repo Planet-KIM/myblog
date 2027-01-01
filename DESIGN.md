@@ -22,6 +22,7 @@
 | | `--surface-panel` | 종이 위에 놓인 큰 패널 (홈 커버). 라이트는 한 톤 어둡게, 다크는 한 톤 밝게 |
 | | `--surface-tint` | 화면 폭 전체를 덮는 옅은 테라코타 띠 (홈 매거진) |
 | 글자 | `--text-primary` 제목, `--text-main` 본문, `--text-muted` 메타 (AA 대비) | |
+| | `--primary-strong`, `--text-muted-strong` | 옅은 색 면(틴트 띠, 패널, 활성 항목 배경) 위의 강조 글자와 메타 글자. 그 위에서는 `--primary`·`--text-muted`가 AA에 못 미친다 |
 | 테두리 | `--border`, `--border-light`, `--border-dark` | |
 | 글꼴 | `--font-display` 제목 세리프 (Fraunces + Noto Serif KR) | h1–h5, 카드 제목 |
 | | `--font-sans` Pretendard | 본문, UI, 메타 |

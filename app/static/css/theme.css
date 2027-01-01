@@ -57,6 +57,10 @@
   --text-primary: #262019;
   --text-main: #4c4239;
   --text-muted: #786a5b;   /* 종이·surface-light 위에서도 AA(4.5:1) */
+  /* 옅은 색 면(틴트 띠, 패널, 활성 항목 배경) 위의 글자: --primary 와 --text-muted 는 그 위에서
+     AA(4.5:1)에 못 미친다. --text-primary 쪽으로 섞어 라이트에서는 더 어둡게, 다크에서는 더 밝게 쓴다. */
+  --primary-strong: color-mix(in srgb, var(--primary) 80%, var(--text-primary));
+  --text-muted-strong: color-mix(in srgb, var(--text-muted) 85%, var(--text-primary));
   --text-disabled: #b7a996;
   --text-on-primary: #ffffff;
 

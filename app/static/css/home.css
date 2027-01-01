@@ -38,17 +38,14 @@
   background: var(--bleed-bg);
   box-shadow: 0 0 0 100vmax var(--bleed-bg);
   clip-path: inset(0 -100vmax);
-  /* Text on a tinted band: --primary and --text-muted fall below AA (4.5:1) there.
-     Mixing toward --text-primary darkens them in light mode and lightens them in dark. */
-  --band-accent: color-mix(in srgb, var(--primary) 80%, var(--text-primary));
-  --band-muted: color-mix(in srgb, var(--text-muted) 85%, var(--text-primary));
 }
 
-/* Labels and secondary text that sit directly on a band use the band colors. */
+/* Labels and secondary text that sit directly on a band use the stronger text
+   tokens (--primary-strong, --text-muted-strong in theme.css) to stay at AA. */
 .cover-text .eyebrow,
-.home-shelf-head .eyebrow { color: var(--band-accent); }
+.home-shelf-head .eyebrow { color: var(--primary-strong); }
 
-.cover-byline { color: var(--band-muted); }
+.cover-byline { color: var(--text-muted-strong); }
 
 /* ─── 1. 커버 스토리: 화면 폭 전체 띠 + 옆으로 넘기는 레일 ─────────── */
 .home-cover {
@@ -129,7 +126,7 @@
   margin: 0 0 var(--space-md);
   font-size: var(--fs-md);
   line-height: var(--lh-snug);
-  color: var(--band-muted);
+  color: var(--text-muted-strong);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -158,7 +155,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  color: var(--band-accent);
+  color: var(--primary-strong);
   text-decoration: none;
 }
 
@@ -335,7 +332,7 @@
 
 .home-shelf-head p {
   margin: 0;
-  color: var(--band-muted);
+  color: var(--text-muted-strong);
 }
 
 .shelf-card { overflow: hidden; }
@@ -396,7 +393,7 @@
 .shelf-cta p {
   margin: 0 0 var(--space-xs);
   font-size: var(--fs-sm);
-  color: var(--band-muted);
+  color: var(--text-muted-strong);
 }
 
 /* ─── 4. 글 목록 + 사이드바 ──────────────────────────────────── */

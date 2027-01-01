@@ -125,11 +125,11 @@
 }
 
 /* Active filter: plain --primary on the --primary-soft tint is below AA, so the
-   text is mixed toward --text-primary (darker in light mode, lighter in dark). */
+   text uses --primary-strong (theme.css). */
 .sort-item.active,
 .tree-node.active {
   background: var(--primary-soft);
-  color: color-mix(in srgb, var(--primary) 80%, var(--text-primary));
+  color: var(--primary-strong);
   font-weight: 600;
 }
 
