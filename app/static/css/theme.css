@@ -339,7 +339,10 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
-  padding: 0.3rem 1rem;
+  /* 항목 32 + 테두리와 안쪽 여백 8 = 묶음 전체 40 (기본 버튼과 같은 높이) */
+  min-height: var(--control-h-sm);
+  padding: 0 1rem;
+  line-height: 1.25;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: color var(--transition-fast), background var(--transition-fast);

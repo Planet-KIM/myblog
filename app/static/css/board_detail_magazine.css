@@ -186,7 +186,9 @@ main.container {
 .mag-mode-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin: 0 0 var(--space-lg); }
 .mag-mode-toggle {
   display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.4rem 0.85rem;
+  min-height: var(--control-h);
+  padding: 0 0.85rem;
+  line-height: 1.25;
   border: 1px solid var(--border-dark); border-radius: var(--btn-radius);
   background: transparent; color: var(--text-main);
   font-size: var(--fs-sm); font-weight: 500; cursor: pointer;
@@ -295,7 +297,7 @@ main.container {
 }
 
 .page-nav-btn {
-  width: 36px; height: 36px;
+  width: var(--control-h); height: var(--control-h);
   border-radius: var(--btn-radius);
   border: 1px solid var(--border-dark);
   background: transparent;
@@ -324,6 +326,7 @@ main.container {
   padding-bottom: var(--space-sm);
 }
 .page-dot {
+  position: relative;
   width: 6px; height: 6px;
   border-radius: var(--radius-full);
   background: var(--border-dark);
@@ -333,6 +336,14 @@ main.container {
   transition: background-color var(--transition-fast), width var(--transition-fast);
 }
 .page-dot.active { background: var(--text-primary); width: 18px; }
+/* 점은 6px 그대로 두고, 누를 수 있는 영역만 넓힌다: 위아래 24px, 좌우는 옆 점과의 간격 절반까지 */
+.page-dot::after { content: ""; position: absolute; inset: -9px -3px; }
+
+/* Touch: finger-sized viewer buttons and contents toggle (the heights above would otherwise win). */
+@media (pointer: coarse) {
+  .mag-mode-toggle { min-height: var(--tap-min); }
+  .mag-toc summary { padding-block: 0.6rem; }
+}
 
 /* 꼬리말(태그·액션·작성자·댓글)은 읽기 칼럼 */
 .magazine-footer .article-footer { margin-top: var(--space-xl); }

@@ -100,7 +100,9 @@
   overflow: hidden;
 }
 .bi-seg button {
-  padding: 0.35rem 0.9rem;
+  min-height: var(--control-h-sm);
+  padding: 0 0.9rem;
+  line-height: 1.25;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -112,6 +114,11 @@
 .bi-seg button + button { border-left: 1px solid var(--border-dark); }
 .bi-seg button:hover { color: var(--text-primary); background: var(--surface-light); }
 .bi-seg button[aria-pressed="true"] { color: var(--primary-strong); background: var(--surface-light); font-weight: 600; }
+
+/* Touch: finger-sized, as every other button (the height above would otherwise win). */
+@media (pointer: coarse) {
+  .bi-seg button { min-height: var(--tap-min); }
+}
 
 @media print {
   .bi-fold, .bilingual-switch { display: none !important; }

@@ -40,8 +40,12 @@
 
 .reading-size .segmented-item {
   min-width: 2.25rem;
-  padding: 0.3rem 0.6rem;
-  line-height: 1.3;
+  padding: 0 0.6rem;
+}
+
+/* Touch: the three buttons are as wide as a finger needs (the height comes from mobile.css). */
+@media (pointer: coarse) {
+  .reading-size .segmented-item { min-width: var(--tap-min); }
 }
 
 .reading-size .segmented-item[aria-pressed="true"] {

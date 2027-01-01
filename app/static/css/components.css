@@ -219,10 +219,16 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--text-on-primary) !important;
 }
 
+/* 아이콘 버튼(테마 전환, 알림, 내 메뉴): 기본 버튼과 같은 40 */
 .site-nav .nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-h);
+  height: var(--control-h);
   font-size: 1.05rem;
   line-height: 1;
-  padding: 0.45rem 0.55rem !important;
+  padding: 0 0.55rem !important;
 }
 
 /* 사용자 메뉴 (아바타 + 드롭다운) */
@@ -664,7 +670,6 @@ input[type="search"]::-webkit-search-cancel-button {
   border: none;
   cursor: pointer;
   color: var(--text-muted) !important;
-  padding: 0.4rem 0.5rem !important;
   border-radius: var(--btn-radius) !important;
   transition: color var(--transition-fast), background var(--transition-fast);
   font-size: 1rem;
