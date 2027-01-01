@@ -69,11 +69,8 @@ from app.services.post_links import (
 )
 from app.services.recommendations import get_related_posts
 from app.config import settings
-from app.services.category_counts import (
-    collect_descendant_category_ids,
-    order_categories_parent_first,
-    rollup_category_counts,
-)
+from app.services.category_counts import rollup_category_counts
+from app.services.category_topics import group_topics, topic_category_ids, topic_key
 
 router = APIRouter(prefix="/board", tags=["board"])
 
@@ -1447,8 +1444,9 @@ def board_list(
 
     Args:
         request: The incoming request.
-        category_id: Category filter (sub-categories included); ignored if not
-            an integer.
+        category_id: Topic filter: id of any category of the topic. Posts
+            filed under every category with that name are listed, whoever owns
+            it (``app/services/category_topics.py``); ignored if not an integer.
         q: Search text matched against title, body, HTML body and author.
         scope: ``"all"`` or ``"saved"`` (only the user's bookmarks).
         sort: ``"recent"``, ``"popular"`` (views) or ``"discussed"`` (likes).
@@ -1465,12 +1463,7 @@ def board_list(
     page = max(1, page)
     size = max(1, min(size, 50))
 
-    categories = (
-        db.query(models.BoardCategory)
-        .order_by(models.BoardCategory.created_at.asc())
-        .all()
-    )
-    ordered_categories, category_depths = order_categories_parent_first(categories)
+    categories = db.query(models.BoardCategory).all()
 
     selected_category_id: Optional[int] = None
     if category_id not in (None, ""):
@@ -1479,9 +1472,21 @@ def board_list(
         except (TypeError, ValueError):
             selected_category_id = None
 
+    # 카테고리는 사용자마다 따로 있으므로, 이 목록에서는 이름이 같은 것을 하나의 주제로 묶는다
     selected_category_ids: list[int] | None = None
+    selected_topic_key: Optional[str] = None
     if selected_category_id is not None:
-        selected_category_ids = collect_descendant_category_ids(categories, selected_category_id)
+        selected_category_ids = topic_category_ids(categories, selected_category_id)
+        selected_category = next((c for c in categories if c.id == selected_category_id), None)
+        selected_topic_key = topic_key(selected_category.name) if selected_category else None
+
+    public_counts = dict(
+        db.query(models.BoardPost.category_id, func.count(models.BoardPost.id))
+        .filter(models.BoardPost.is_private == False, models.BoardPost.category_id.isnot(None))  # noqa: E712
+        .group_by(models.BoardPost.category_id)
+        .all()
+    )
+    topics = group_topics(categories, public_counts, keep_key=selected_topic_key)
 
     scope_mode = (scope or "all").strip().lower()
     if scope_mode not in {"all", "saved"}:
@@ -1577,8 +1582,8 @@ def board_list(
         {
             "request": request,
             "posts": posts,
-            "categories": ordered_categories,
-            "category_depths": category_depths,
+            "topics": topics,
+            "selected_topic_key": selected_topic_key,
             "selected_category_id": selected_category_id,
             "selected_scope": scope_mode,
             "search_query": q,

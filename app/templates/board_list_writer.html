@@ -2,9 +2,10 @@
   board_list_writer.html: archive of every public post (/board/) — search,
   feed/sort/category filters (re-rendered in place by AJAX) and the story list.
   Context: posts (each with display_title, has_own_title, preview, type_label,
-  thumbnail and reading_minutes from the route), categories,
-  selected_scope/sort/category_id, search_query, current_page, total_pages,
-  current_time.
+  thumbnail and reading_minutes from the route), topics (list[Topic]:
+  categories grouped by name, with name, category_id and post_count),
+  selected_topic_key, selected_scope/sort/category_id, search_query,
+  current_page, total_pages, current_time.
   Assets: static/css/board_list_writer.css, static/css/post_card.css (rows from
           _card.html), static/js/plate_tint.js (thumbnail plate colours),
           static/js/board_list_writer.js (filters)
@@ -82,13 +83,14 @@
                class="tree-node js-board-filter-link {% if selected_category_id is none %}active{% endif %}">
               <span class="node-name">전체</span>
             </a>
-            {% for category in categories %}
-              {% set is_child = category_depths and category_depths.get(category.id, 0) > 0 %}
+            {# One row per topic: categories with the same name, whoever owns them. #}
+            {% for topic in topics %}
               <a
-                href="{{ request.url.include_query_params(category_id=category.id, page=1) }}"
-                class="tree-node js-board-filter-link {% if is_child %}tree-child{% endif %} {% if selected_category_id == category.id %}active{% endif %}"
+                href="{{ request.url.include_query_params(category_id=topic.category_id, page=1) }}"
+                class="tree-node js-board-filter-link{% if topic.key == selected_topic_key %} active{% endif %}"
               >
-                <span class="node-name">{{ category.name }}</span>
+                <span class="node-name">{{ topic.name }}</span>
+                <span class="node-count">{{ topic.post_count }}</span>
               </a>
             {% endfor %}
           </div>

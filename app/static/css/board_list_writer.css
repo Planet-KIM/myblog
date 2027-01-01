@@ -133,19 +133,18 @@
   font-weight: 600;
 }
 
-.tree-child { padding-left: 1.6rem; }
-
-.tree-child::before {
-  content: "";
-  width: 6px;
-  height: 1px;
-  background: var(--border-dark);
-  margin-left: -0.75rem;
-  margin-right: 0.45rem;
-  flex: 0 0 auto;
-}
-
 .tree-node .node-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Public posts in the topic, after its name. */
+.tree-node .node-count {
+  flex: 0 0 auto;
+  margin-left: var(--space-sm);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.tree-node.active .node-count { color: inherit; }
 
 /* Feed */
 .stories-grid {
@@ -241,7 +240,4 @@
     border-radius: var(--radius-full);
     padding: 0.3rem 0.8rem;
   }
-
-  .tree-child { padding-left: 0.8rem; }
-  .tree-child::before { display: none; }
 }
