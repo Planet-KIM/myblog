@@ -244,7 +244,8 @@
       {% for post in posts %}
       {% call post_card(post) %}
         {% if current_user %}
-        {% if post.category %}
+        {# 내 글에는 팔로우 버튼을 두지 않는다 (내 카테고리·나 자신을 팔로우할 일이 없다) #}
+        {% if post.category and post.user_id != current_user.id %}
         <button type="button" class="inline-follow-btn js-follow-category-btn {% if post.is_followed_category %}active{% endif %}"
                 data-category-id="{{ post.category.id }}">
           <i class="bi bi-plus" aria-hidden="true"></i>{{ post.category.name }} 팔로우
