@@ -23,6 +23,7 @@
 | | `--surface-tint` | 화면 폭 전체를 덮는 옅은 테라코타 띠 (홈 매거진) |
 | 글자 | `--text-primary` 제목, `--text-main` 본문, `--text-muted` 메타 (AA 대비) | |
 | | `--primary-strong`, `--text-muted-strong` | 옅은 색 면(틴트 띠, 패널, 활성 항목 배경) 위의 강조 글자와 메타 글자. 그 위에서는 `--primary`·`--text-muted`가 AA에 못 미친다 |
+| hover | `--primary-hover` | 주 버튼에 포인터를 올렸을 때의 배경. 라이트는 한 톤 깊게, 다크는 한 톤 밝게. 다크에서 `--primary-dark`로 어두워지면 글자 대비가 4.23:1로 AA 아래다 |
 | 누름 | `--primary-pressed` | 버튼을 누르는 동안의 배경. 라이트는 더 깊게, 다크는 더 밝게 (글자 대비 유지) |
 | 테두리 | `--border`, `--border-light`, `--border-dark` | |
 | 글꼴 | `--font-display` 제목 세리프 (Fraunces + Noto Serif KR) | h1–h5, 카드 제목 |
