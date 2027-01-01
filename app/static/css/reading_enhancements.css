@@ -1,9 +1,22 @@
 /**
- * reading_enhancements.css: auto-generated table of contents on post pages.
+ * reading_enhancements.css: auto-generated table of contents on post pages,
+ * in three forms built by reading_enhancements.js:
+ *   - a box above the article (always there);
+ *   - on wide screens the box becomes a rail beside the article that follows
+ *     the scroll;
+ *   - on narrow screens a strip under the menu shows the section being read
+ *     and opens the list.
+ * The script marks the section being read (li.is-active) and the ones above
+ * it (li.is-read).
  * Used by templates/_reading_enhancements.html (code-block headers are styled
- * by writer-journey.css). Relies on theme tokens.
+ * by writer-journey.css); rail and strip are placed against .article-body in
+ * board_detail_writer.html. Relies on theme tokens.
  */
 
+/* Host of the article and its table of contents. */
+.article-body { position: relative; }
+
+/* Table of contents: a box above the article. */
 .post-toc {
   margin: 0 0 var(--space-2xl);
   padding: var(--space-md) var(--space-lg);
@@ -19,13 +32,190 @@
   color: var(--text-muted);
   margin-bottom: var(--space-sm);
 }
-.post-toc ul { list-style: none; margin: 0; padding: 0; }
-.post-toc li { margin: 0.2rem 0; }
-.post-toc li.lvl-3 { padding-left: var(--space-md); }
-.post-toc a {
-  color: var(--text-main);
+
+/* Section list, shared by the box, the rail and the strip's drawer. The rail
+   and the drawer turn on the "track" look by setting the --toc-* properties:
+   a line on the left that fills down to the section being read, with the
+   sections not yet read in a quieter colour. */
+.post-toc ul,
+.post-toc-strip-list ul { list-style: none; margin: 0; padding: 0; }
+.post-toc li,
+.post-toc-strip-list li {
+  margin: var(--toc-item-gap, 0.2rem) 0;
+  border-left: var(--toc-track-width, 0) solid var(--border);
+  transition: border-color var(--transition-fast);
+}
+.post-toc li.is-read,
+.post-toc li.is-active,
+.post-toc-strip-list li.is-read,
+.post-toc-strip-list li.is-active { border-left-color: var(--primary); }
+
+.post-toc a,
+.post-toc-strip-list a {
+  display: block;
+  padding: var(--toc-link-pad, 0) 0 var(--toc-link-pad, 0) var(--toc-link-indent, 0);
+  color: var(--toc-unread-color, var(--text-main));
   text-decoration: none;
   font-size: var(--fs-sm);
-  line-height: 1.55;
+  line-height: var(--toc-line-height, 1.55);
+  transition: color var(--transition-fast);
 }
-.post-toc a:hover { color: var(--primary); }
+.post-toc li.lvl-3 a,
+.post-toc-strip-list li.lvl-3 a {
+  padding-left: calc(var(--toc-link-indent, 0px) + var(--space-md));
+  font-size: var(--toc-sub-size, var(--fs-sm));
+}
+.post-toc li.is-read a,
+.post-toc-strip-list li.is-read a { color: var(--text-main); }
+.post-toc li.is-active a,
+.post-toc-strip-list li.is-active a { color: var(--primary); font-weight: 600; }
+.post-toc a:hover,
+.post-toc-strip-list a:hover { color: var(--primary); }
+
+/* A heading reached from the table of contents takes focus only so that the
+   keyboard continues from there; it is not a control, so no focus ring. */
+.article-content h2[tabindex="-1"]:focus,
+.article-content h3[tabindex="-1"]:focus { outline: none; }
+
+/* Strip: a bar that stays under the sticky menu while the article is on
+   screen. It takes no room in the page (zero height, the bar is laid over the
+   text) and is hidden by the script until the first section is reached. */
+.post-toc-strip {
+  display: none;   /* shown on narrow screens, see the end of this file */
+  position: sticky;
+  top: var(--toc-strip-top, 4rem);   /* set by the script: the menu's height */
+  z-index: 10;                       /* over the article, under the menu */
+  height: 0;
+}
+.post-toc-strip-bar {
+  position: absolute;
+  top: var(--space-sm);
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.post-toc-strip-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 2.75rem;   /* 44px touch target */
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.post-toc-strip-toggle .bi { flex: none; color: var(--text-muted); }
+.post-toc-strip-toggle:hover .bi { color: var(--primary); }
+.post-toc-strip-toggle[aria-expanded="true"] .post-toc-strip-chevron { transform: rotate(180deg); }
+.post-toc-strip-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Line under the button that fills as the article is read
+   (--toc-progress, 0 to 1, set by the script). */
+.post-toc-strip-progress { height: 2px; background: var(--border); }
+.post-toc-strip-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform: scaleX(var(--toc-progress, 0));
+  transform-origin: left;
+}
+
+/* Drawer: the section list the button opens. */
+.post-toc-strip-list {
+  --toc-track-width: 2px;
+  --toc-item-gap: 0;
+  --toc-link-pad: var(--space-sm);
+  --toc-link-indent: var(--space-md);
+  --toc-unread-color: var(--text-muted);
+  --toc-line-height: var(--lh-snug);
+  --toc-sub-size: var(--fs-xs);
+
+  max-height: min(60vh, 26rem);
+  padding: var(--space-md);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Rail: on wide screens the table of contents sits to the right of the
+   article and stays in view. Not used when the article is pushed to the right
+   edge or spans the full width (data-layout on .reading-container), where
+   there is no room; the strip takes over there. */
+@media screen and (min-width: 1240px) {
+  .reading-container:not([data-layout="right"]):not([data-layout="full"]) .post-toc {
+    --toc-track-width: 2px;
+    --toc-item-gap: 0;
+    --toc-link-pad: var(--space-xs);
+    --toc-link-indent: var(--space-md);
+    --toc-unread-color: var(--text-muted);
+    --toc-line-height: var(--lh-snug);
+    --toc-sub-size: var(--fs-xs);
+    /* gap between article and rail, and the room the rail leaves at the window's edge */
+    --toc-rail-gap: var(--space-xl);
+    --toc-rail-edge: var(--space-lg);
+    /* distance from the window's top: below the sticky menu */
+    --toc-rail-top: calc(var(--space-3xl) + var(--space-lg));
+    /* room kept free at the bottom for the scroll-to-top button */
+    --toc-rail-bottom: calc(var(--space-3xl) + var(--space-lg));
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    /* the article column is centred, so half of what the window has left over
+       is free on the right; .reading-container's own padding is part of the gap */
+    width: min(15rem, calc((100vw - var(--reading-max-width)) / 2 - var(--toc-rail-gap) - var(--toc-rail-edge)));
+    margin: 0 0 0 calc(var(--space-lg) + var(--toc-rail-gap));
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .reading-container:not([data-layout="right"]):not([data-layout="full"]) .post-toc-panel {
+    position: sticky;
+    top: var(--toc-rail-top);
+    max-height: calc(100vh - var(--toc-rail-top) - var(--toc-rail-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .reading-container:not([data-layout="right"]):not([data-layout="full"]) .post-toc-title {
+    padding-left: var(--space-md);
+  }
+}
+
+/* Where the strip is used: narrow screens, and the two layouts without a
+   rail at any width. A heading scrolled to stops below the strip
+   (--toc-heading-offset, set by the script). */
+@media screen and (max-width: 1239.98px) {
+  .post-toc-strip { display: block; }
+  .article-body .article-content h2,
+  .article-body .article-content h3 { scroll-margin-top: var(--toc-heading-offset, 9rem); }
+}
+@media screen {
+  .reading-container[data-layout="right"] .post-toc-strip,
+  .reading-container[data-layout="full"] .post-toc-strip { display: block; }
+  .reading-container[data-layout="right"] .article-body .article-content h2,
+  .reading-container[data-layout="right"] .article-body .article-content h3,
+  .reading-container[data-layout="full"] .article-body .article-content h2,
+  .reading-container[data-layout="full"] .article-body .article-content h3 {
+    scroll-margin-top: var(--toc-heading-offset, 9rem);
+  }
+}

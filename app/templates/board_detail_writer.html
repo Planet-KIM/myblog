@@ -1,6 +1,6 @@
 {#
   board_detail_writer.html: Markdown (Milkdown) post page, /board/<id> — header,
-  rendered body with TOC and code-block headers, tags, action bar (edit/delete
+  rendered body with TOC (a rail beside the article on wide screens) and code-block headers, tags, action bar (edit/delete
   for the owner; like, bookmark, copy link, share on X), author card, series
   banner, related posts, comments and prev/next navigation.
   Context: post, current_user, stats, prev_post, next_post, comments,
@@ -69,10 +69,13 @@
     </div>
   </header>
 
-  <!-- Article content -->
-  <article class="article-content markdown-content" data-bilingual-root data-reading-article>
-    {{ post.content_html_safe | safe }}
-  </article>
+  <!-- Article content. .article-body is what the table-of-contents rail is placed against
+       (reading_enhancements.js puts the table of contents in it, before the article). -->
+  <div class="article-body">
+    <article class="article-content markdown-content" data-bilingual-root data-reading-article>
+      {{ post.content_html_safe | safe }}
+    </article>
+  </div>
 
   {# 목차 + 코드블록 헤더(언어·복사) (점진적 향상) #}
   <script src="{{ url_for('static', path='js/bilingual.js') }}?v={{ asset_ver('js/bilingual.js') }}"></script>

@@ -1,9 +1,10 @@
 {# 글 상세 읽기 보조: 목차(TOC) 자동 생성 + 코드블록 헤더(언어·복사).
+   넓은 화면에서는 목차가 본문 오른쪽에 붙어 따라오고(.article-body 기준), 읽고 있는 절을 표시한다.
    점진적 향상이라 JS가 실패해도 본문은 그대로 보인다.
    목차는 마크다운 뷰(.article-content) 전용, 코드블록은 매거진(.magazine-content)에도 적용.
    Partial included once by board_detail_writer.html (after the article) and
    board_detail_magazine.html (after the viewer script); no context variables.
    Assets: static/css/reading_enhancements.css (목차), static/js/reading_enhancements.js
            (runs where it is included, so no defer); 코드블록 스타일은 writer-journey.css(.code-block). #}
-<link rel="stylesheet" href="{{ url_for('static', path='css/reading_enhancements.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/reading_enhancements.css') }}?v={{ asset_ver('css/reading_enhancements.css') }}">
 <script src="{{ url_for('static', path='js/reading_enhancements.js') }}?v={{ asset_ver('js/reading_enhancements.js') }}"></script>
