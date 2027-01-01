@@ -26,7 +26,7 @@
       btn.classList.toggle('is-following', !!data.active);
       btn.setAttribute('aria-pressed', data.active ? 'true' : 'false');
     } catch (e) {
-      if (window.toast) { window.toast.warning('요청 처리에 실패했습니다.'); } else { alert('요청 실패'); }
+      if (window.toast) { window.toast.warning('요청 처리에 실패했습니다.'); } else { alert('요청 처리에 실패했습니다.'); }
     }
   }
 

@@ -69,7 +69,7 @@
    */
   function copyLink() {
     navigator.clipboard.writeText(window.location.href).then(() => {
-      if (window.toast) window.toast.success('링크를 복사했어요');
+      if (window.toast) window.toast.success('링크를 복사했습니다');
     });
   }
 
