@@ -30,10 +30,11 @@ from app.services.profile import author_matches, validate_handle, validate_avata
 from app.services.spellcheck_requests import NOTIFY_APPROVED, NOTIFY_REJECTED
 from app.services.seo import website_jsonld, blog_jsonld
 from app.services.plain_text import markdown_to_plain
-from app.services.post_media import extract_first_image
-from app.services.post_type import detect_post_type, post_type_label
+from app.services.post_media import count_images, extract_first_image
+from app.services.post_type import classify_post, detect_post_type, has_url, post_type_label
 from app.services.reading_time import estimate_reading_minutes
 from app.services.home_sections import (
+    LIST_AUTHOR_CAP,
     UNTITLED_LABEL,
     HomeShowcase,
     label_card,
@@ -249,6 +250,24 @@ def count_toc_headings(text: str) -> int:
     return len(markdown_headings) + len(html_headings)
 
 
+# Plain-text lengths the home's card text is cut to (markdown_to_plain adds "..." when it cuts).
+CARD_PREVIEW_CHARS = 180
+KEY_SENTENCE_SOURCE_CHARS = 3000
+
+
+def clip_plain(plain: str, max_len: int) -> str:
+    """Cut plain text the way ``markdown_to_plain`` does.
+
+    Args:
+        plain: Plain text.
+        max_len: Most characters to keep.
+
+    Returns:
+        ``plain`` itself, or its first ``max_len`` characters followed by ``...``.
+    """
+    return plain if len(plain) <= max_len else plain[:max_len] + "..."
+
+
 def extract_key_sentence(text: str) -> str:
     """Pick a representative sentence from a post body.
 
@@ -259,7 +278,19 @@ def extract_key_sentence(text: str) -> str:
         The first sentence of at least 24 characters in the plain text (first
         3,000 characters), or the first 120 characters if there is none.
     """
-    plain = markdown_to_plain(text or "", max_len=3000)
+    return first_key_sentence(markdown_to_plain(text or "", max_len=KEY_SENTENCE_SOURCE_CHARS))
+
+
+def first_key_sentence(plain: str) -> str:
+    """Pick a representative sentence from plain text.
+
+    Args:
+        plain: Plain text of a post body (``markdown_to_plain``).
+
+    Returns:
+        The first sentence of at least 24 characters, or the first 120
+        characters if there is none.
+    """
     sentences = re.split(r"(?<=[\.\!\?。！？])\s+", plain)
     for sentence in sentences:
         cleaned = sentence.strip()
@@ -407,9 +438,10 @@ def read_index(
         return query.order_by(models.BoardPost.created_at.desc())
 
     HOME_LIMIT = 12
-    # 위 쇼케이스에 나온 글·빈 글을 목록에서 빼므로 후보를 넉넉히 가져온다
-    HOME_FETCH = HOME_LIMIT * 2
-    SHOWCASE_CANDIDATES = 12
+    # 위 쇼케이스에 나온 글·빈 글을 목록에서 빼고, 한 작가의 글이 몰려 있어도 다른 작가의 글을
+    # 찾을 수 있도록 후보를 넉넉히 가져온다 (고르는 규칙은 home_sections.py)
+    HOME_FETCH = HOME_LIMIT * 4
+    SHOWCASE_CANDIDATES = 36
     following_requires_login = False
     following_empty = False
 
@@ -503,37 +535,50 @@ def read_index(
     # 오늘의 작가: 활발한 블로그 (로그인하면 본인·이미 팔로우한 블로그는 빼고)
     featured_bloggers = get_recommended_blogs(db, current_user, limit=4)
 
-    def enrich_post(post: models.BoardPost):
-        """Attach the display attributes the home sections need to a post, in place.
+    def label_post(post: models.BoardPost):
+        """Attach what choosing the home's posts needs to a post, in place.
 
-        Sets ``display_title`` and ``has_own_title`` (a post without a title is
+        Runs on every candidate, so it reads the body once. Sets
+        ``display_title`` and ``has_own_title`` (a post without a title is
         named after the start of its body), ``preview`` (without the title it
-        opens with; empty when the title was made from it), ``thumbnail``,
-        ``page_count`` (0 unless it is a magazine), ``reading_minutes``,
-        ``toc_count``, ``series_label``, ``post_type``, ``type_label``,
-        ``like_count``, ``view_count``, ``comment_count`` (always 0),
-        ``discussion_score``, ``is_followed_category`` and ``is_followed_author``.
+        opens with; empty when the title was made from it), ``body_chars``
+        (length of the body as plain text), ``thumbnail``, ``page_count`` (0
+        unless it is a magazine), ``post_type`` and ``type_label``.
 
         Args:
             post: The post to decorate.
         """
         source = post.content_html or post.content or ""
-        preview = markdown_to_plain(source)
-        key_sentence = extract_key_sentence(source)
-        toc_count = count_toc_headings(source)
+        plain = markdown_to_plain(source, max_len=None)
+        preview = clip_plain(plain, CARD_PREVIEW_CHARS)
+        key_sentence = first_key_sentence(clip_plain(plain, KEY_SENTENCE_SOURCE_CHARS))
 
         preview = key_sentence if len(preview) > 170 and key_sentence else preview
         label = label_card(post.title, post.show_title, preview)
         post.has_own_title = label.has_own_title
         post.display_title = label.title
         post.preview = label.preview
+        post.body_chars = len(plain)
         post.page_count = page_count(post.content_blocks)
         post.thumbnail = extract_first_image(source)
-        post.reading_minutes = estimate_reading_minutes(source)
-        post.toc_count = toc_count
-        post.series_label = extract_series_label(post)
-        post.post_type = detect_post_type(source)
+        post.post_type = classify_post(len(plain), count_images(source), has_url(source))
         post.type_label = post_type_label(post.post_type)
+
+    def enrich_post(post: models.BoardPost):
+        """Attach the remaining display attributes to a post the home shows, in place.
+
+        Runs only on the posts that were picked. Sets ``reading_minutes``,
+        ``toc_count``, ``series_label``, ``like_count``, ``view_count``,
+        ``comment_count`` (always 0), ``discussion_score``,
+        ``is_followed_category`` and ``is_followed_author``.
+
+        Args:
+            post: A post already decorated by ``label_post``.
+        """
+        source = post.content_html or post.content or ""
+        post.reading_minutes = estimate_reading_minutes(source)
+        post.toc_count = count_toc_headings(source)
+        post.series_label = extract_series_label(post)
         post.like_count = post.stats.likes if post.stats else 0
         post.view_count = post.stats.views if post.stats else 0
         post.comment_count = 0
@@ -547,10 +592,16 @@ def read_index(
 
     # 같은 글은 세션 안에서 같은 객체라 한 번만 꾸미면 된다
     for item in {p.id: p for p in posts + most_read + magazine_posts}.values():
-        enrich_post(item)
+        label_post(item)
 
     showcase = pick_showcase(most_read, magazine_posts) if show_showcase else HomeShowcase()
-    posts = list_posts(posts, showcase.shown_ids, HOME_LIMIT)
+    # 포털이 고르는 목록(최신·추천)은 한 작가의 글을 몇 편까지만 싣는다. 독자가 고른 목록
+    # (검색, 카테고리, 팔로잉)은 순서 그대로 둔다.
+    portal_picks_list = show_showcase and feed_mode != "following"
+    posts = list_posts(posts, showcase.shown_ids, HOME_LIMIT, LIST_AUTHOR_CAP if portal_picks_list else None)
+
+    for item in showcase.covers + showcase.popular + showcase.magazines + posts:
+        enrich_post(item)
 
     # 사이드바 토픽: 전역 인기 태그
     popular_tags = (

@@ -5,6 +5,13 @@ Above the post list the home has three showcase sections: cover stories
 read) and the magazine shelf (page-layout posts with an image). A post appears
 in at most one of them, and the list below leaves out what they already show.
 
+Two rules keep the home fair and worth opening. A showcase place goes only to
+a post with a title of its own and a body of some length, so a test post with
+many views does not become the cover. And one author does not fill the page:
+each showcase section takes one post per author, preferring authors the
+sections above have not shown, and the list takes a few per author. Both caps
+loosen only when other authors have nothing left to show.
+
 A post without a title of its own is labelled with the start of its body; a
 post with neither a title nor any body text is left off the home altogether.
 The title rules here are shared with the post pages, feeds and meta tags,
@@ -12,6 +19,7 @@ including whether a post page's header prints the title at all.
 """
 import html
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Optional, Protocol, Sequence
 
@@ -25,16 +33,24 @@ FALLBACK_TITLE_CHARS = 60
 COVER_LIMIT = 3
 POPULAR_LIMIT = 2
 MAGAZINE_LIMIT = 3
+#: Plain-text length a post's body needs for a showcase place.
+SHOWCASE_MIN_CHARS = 150
+#: Posts one author gets across the showcase sections before the cap loosens.
+SHOWCASE_AUTHOR_CAP = 1
+#: Posts one author gets in the home list before the cap loosens.
+LIST_AUTHOR_CAP = 3
 
 
 class LabelledPost(Protocol):
     """A post as the home sees it once the router has decorated it."""
 
     id: int
+    user_id: int
     thumbnail: Optional[str]
     display_title: Optional[str]
     has_own_title: bool
     page_count: int
+    body_chars: int
 
 
 def own_title(title: Optional[str], show_title: Optional[bool] = True) -> Optional[str]:
@@ -226,39 +242,103 @@ class HomeShowcase:
         return {p.id for p in self.covers + self.popular + self.magazines}
 
 
+def spread_authors(ranked: Sequence[LabelledPost], limit: int, shown: Counter, cap: int) -> list:
+    """Pick posts in rank order without letting one author take every place.
+
+    The first pass takes each post whose author has fewer than ``cap`` posts
+    in ``shown``. If places are still free, the cap goes up by one and the
+    posts passed over get another turn, so the result is the plain top
+    ``limit`` only when a single author is all there is.
+
+    Args:
+        ranked: Candidate posts, best first.
+        limit: Most posts to pick.
+        shown: Posts already picked per author (``user_id``); updated in place,
+            so sections picked later see what earlier ones showed.
+        cap: Posts an author may have in ``shown`` on the first pass.
+
+    Returns:
+        Up to ``limit`` posts, in the order they have in ``ranked``.
+    """
+    picked_ids: set[int] = set()
+    remaining = list(ranked)
+    while remaining and len(picked_ids) < limit:
+        passed_over = []
+        for post in remaining:
+            if len(picked_ids) < limit and shown[post.user_id] < cap:
+                picked_ids.add(post.id)
+                shown[post.user_id] += 1
+            else:
+                passed_over.append(post)
+        remaining = passed_over
+        cap += 1
+    return [post for post in ranked if post.id in picked_ids]
+
+
+def is_showcase_worthy(post: LabelledPost) -> bool:
+    """Tell whether a post may take a showcase place.
+
+    Args:
+        post: A decorated post.
+
+    Returns:
+        True when the author gave it a title and the body has at least
+        ``SHOWCASE_MIN_CHARS`` characters of text.
+    """
+    return bool(post.has_own_title) and post.body_chars >= SHOWCASE_MIN_CHARS
+
+
 def pick_showcase(most_read: Sequence[LabelledPost], magazines: Sequence[LabelledPost]) -> HomeShowcase:
     """Split candidate posts into the showcase sections, each post at most once.
+
+    Only posts that pass ``is_showcase_worthy`` are considered, and authors are
+    spread by ``spread_authors`` with one count shared by the three sections.
 
     Args:
         most_read: Posts ordered by views, most read first.
         magazines: Magazine posts, newest first.
 
     Returns:
-        Up to ``COVER_LIMIT`` covers (an image and a real title), then up to
-        ``POPULAR_LIMIT`` of the next most read posts that have something to
-        call them, then up to ``MAGAZINE_LIMIT`` magazines with an image.
+        Up to ``COVER_LIMIT`` covers (most read, with an image), then up to
+        ``POPULAR_LIMIT`` of the next most read, then up to ``MAGAZINE_LIMIT``
+        magazines with an image.
     """
-    covers = [p for p in most_read if p.thumbnail and p.has_own_title][:COVER_LIMIT]
+    shown: Counter = Counter()
+    worthy = [p for p in most_read if is_showcase_worthy(p)]
+    covers = spread_authors([p for p in worthy if p.thumbnail], COVER_LIMIT, shown, SHOWCASE_AUTHOR_CAP)
     taken = {p.id for p in covers}
-    popular = [p for p in most_read if p.id not in taken and p.display_title][:POPULAR_LIMIT]
+    popular = spread_authors([p for p in worthy if p.id not in taken], POPULAR_LIMIT, shown, SHOWCASE_AUTHOR_CAP)
     taken |= {p.id for p in popular}
-    shelf = [
-        p for p in magazines
-        if p.id not in taken and p.thumbnail and p.display_title and p.page_count
-    ][:MAGAZINE_LIMIT]
+    shelf = spread_authors(
+        [p for p in magazines if p.id not in taken and p.thumbnail and p.page_count and is_showcase_worthy(p)],
+        MAGAZINE_LIMIT,
+        shown,
+        SHOWCASE_AUTHOR_CAP,
+    )
     return HomeShowcase(covers=covers, popular=popular, magazines=shelf)
 
 
-def list_posts(candidates: Sequence[LabelledPost], skip_ids: set[int], limit: int) -> list:
+def list_posts(
+    candidates: Sequence[LabelledPost],
+    skip_ids: set[int],
+    limit: int,
+    author_cap: Optional[int] = None,
+) -> list:
     """Pick the posts for the home's list below the showcases.
 
     Args:
         candidates: Posts in the order the list should show them.
         skip_ids: Posts already shown above.
         limit: Most posts to return.
+        author_cap: Posts one author gets before others run out
+            (``spread_authors``); None keeps the plain order, for lists the
+            reader asked for (a search, a category, the following feed).
 
     Returns:
         Up to ``limit`` candidates that are not in ``skip_ids`` and have
         something to call them.
     """
-    return [p for p in candidates if p.id not in skip_ids and p.display_title][:limit]
+    listable = [p for p in candidates if p.id not in skip_ids and p.display_title]
+    if author_cap is None:
+        return listable[:limit]
+    return spread_authors(listable, limit, Counter(), author_cap)
