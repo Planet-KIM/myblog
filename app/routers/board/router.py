@@ -1703,7 +1703,7 @@ def board_detail(
         reading_minutes_en = estimate_reading_minutes(body, "en")
 
     # 공유/SEO 메타
-    meta_description = create_preview(post.content_html, post.content, 160)
+    meta_description = markdown_to_plain(post.content_html or post.content or "", max_len=160)
     img_match = (
         re.search(r"!\[[^\]]*\]\(([^)\s]+)", post.content or "")
         or re.search(r'<img[^>]+src=["\']([^"\']+)', (post.content_html or post.content or ""), re.I)
