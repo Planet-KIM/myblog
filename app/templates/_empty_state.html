@@ -1,0 +1,22 @@
+{#
+  _empty_state.html: the one form of an empty screen — a title, an optional line
+  of explanation and at most one action, left-aligned where the list would start.
+  Rules (wording, when to offer an action): DESIGN.md "빈 화면".
+  Assets: static/css/components.css (.empty-state), loaded by base.html.
+
+  empty_state(title, body='', action_label='', action_href='', action_class='')
+    title: what is missing, stated as a fact ("~습니다"), without a full stop.
+    body: what will fill this place or what to try next ("~세요"); leave it out
+          when there is nothing useful to add.
+    action_label, action_href: one link the viewer can really use (never a
+          writing link for a visitor); drawn as the secondary button.
+    action_class: extra classes for the link, for behaviour hooks such as
+          js-board-filter-link.
+#}
+{% macro empty_state(title, body='', action_label='', action_href='', action_class='') %}
+<div class="empty-state">
+  <p class="empty-state-title">{{ title }}</p>
+  {% if body %}<p class="empty-state-body">{{ body }}</p>{% endif %}
+  {% if action_label and action_href %}<a href="{{ action_href }}" class="btn-ghost{% if action_class %} {{ action_class }}{% endif %}">{{ action_label }}</a>{% endif %}
+</div>
+{% endmacro %}

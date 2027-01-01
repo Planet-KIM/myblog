@@ -8,6 +8,7 @@
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
+{% from "_empty_state.html" import empty_state %}
 {% block title %}{% if q %}'{{ q }}' 검색{% else %}검색{% endif %} · Planet KIM{% endblock %}
 
 {% block extra_head %}
@@ -51,11 +52,7 @@
   </header>
 
   {% if not has_criteria %}
-  <div class="page-card empty-state">
-    <i class="bi bi-search empty-state-icon" aria-hidden="true"></i>
-    <p class="empty-state-title">무엇을 찾고 있나요?</p>
-    <p class="empty-state-body">검색어를 입력해 모든 블로그의 글을 찾아보세요.</p>
-  </div>
+  {{ empty_state("검색어를 입력해 보세요", "모든 블로그의 글에서 제목과 내용을 찾습니다.") }}
   {% elif posts %}
   {% set _qs = 'q=' ~ (q|urlencode) ~ ('&tag=' ~ tag if tag else '') ~ ('&author=' ~ author if author else '') %}
   <div class="post-card-list">
@@ -75,11 +72,8 @@
   </nav>
   {% endif %}
   {% else %}
-  <div class="page-card empty-state">
-    <i class="bi bi-search empty-state-icon" aria-hidden="true"></i>
-    <p class="empty-state-title">검색 결과가 없어요</p>
-    <p class="empty-state-body">{% if q %}'{{ q }}'에 해당하는 글을 찾지 못했어요. {% endif %}다른 검색어로 다시 시도해 보세요.</p>
-  </div>
+  {% set _what = ("'" ~ q ~ "'에 맞는 글을 찾지 못했습니다. ") if q else "" %}
+  {{ empty_state("검색 결과가 없습니다", _what ~ ("필터를 풀거나 다른 검색어로 찾아보세요." if tag or author else "다른 검색어로 찾아보세요.")) }}
   {% endif %}
 </div>
 {% endblock %}

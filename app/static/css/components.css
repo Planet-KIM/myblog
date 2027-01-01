@@ -624,38 +624,37 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 /* ─────────────────────────────────────────────
-   Empty state
+   Empty state: 목록 첫 줄이 놓일 자리에 제목, 설명 한 줄, 버튼 하나를
+   왼쪽 정렬로 둔다 (templates/_empty_state.html, DESIGN.md "빈 화면").
+   아이콘도 카드 테두리도 없다.
    ───────────────────────────────────────────── */
 .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-3xl) var(--space-xl);
-  text-align: center;
+  padding: var(--space-xl) 0;
   color: var(--text-muted);
 }
 
-.empty-state-icon {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-md);
-  opacity: 0.45;
-}
+/* 카드 안에 든 경우(아직 옛 마크업인 화면)에는 카드의 안쪽 여백을 지킨다 */
+.page-card.empty-state { padding: var(--space-xl) 2.5rem; }
+
+/* 옛 마크업에 남아 있는 아이콘은 보이지 않게 한다 */
+.empty-state-icon { display: none; }
 
 .empty-state-title {
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: var(--space-sm);
+  margin: 0 0 var(--space-sm);
 }
 
 .empty-state-body {
   font-size: var(--fs-sm);
-  max-width: 320px;
+  max-width: 36rem;
   line-height: 1.6;
-  margin-bottom: var(--space-lg);
+  margin: 0 0 var(--space-lg);
 }
+
+.empty-state > :last-child { margin-bottom: 0; }
 
 /* ─────────────────────────────────────────────
    Theme toggle

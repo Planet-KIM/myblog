@@ -18,6 +18,7 @@
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
+{% from "_empty_state.html" import empty_state %}
 {% block title %}Planet KIM — 홈{% endblock %}
 {% block body_class %}home-page{% endblock %}
 
@@ -260,22 +261,23 @@
         {% endif %}
       {% endcall %}
       {% else %}
-      <div class="empty-state">
-        <i class="bi bi-journal-text empty-state-icon" aria-hidden="true"></i>
-        {% if search_query %}
-        <p class="empty-state-title">검색 결과가 없어요</p>
-        <p class="empty-state-body">'{{ search_query }}'와 일치하는 글을 찾지 못했어요. 다른 키워드로 찾아보세요.</p>
-        <a href="/" class="btn btn-primary">검색 초기화</a>
-        {% elif selected_feed == 'following' %}
-        <p class="empty-state-title">팔로잉 피드가 비어 있어요</p>
-        <p class="empty-state-body">블로거나 카테고리를 팔로우하면 새 글이 여기에 모여요. 오늘의 작가나 블로거 둘러보기에서 시작해 보세요.</p>
-        <a href="/explore" class="btn btn-primary">블로거 둘러보기</a>
-        {% else %}
-        <p class="empty-state-title">아직 글이 없습니다</p>
-        <p class="empty-state-body">첫 글을 써보세요</p>
-        <a href="/board/new" class="btn btn-primary">글 쓰기</a>
-        {% endif %}
-      </div>
+      {# 빈 목록: 왜 비었는지에 맞는 말 하나 (DESIGN.md "빈 화면") #}
+      {% if search_query %}
+      {{ empty_state("검색 결과가 없습니다", "'" ~ search_query ~ "'에 맞는 글을 찾지 못했습니다. 다른 검색어로 찾아보세요.", "검색어 지우기", "/") }}
+      {% elif selected_feed == 'following' and following_requires_login %}
+      {# 위의 로그인 안내가 이 자리의 말이다 #}
+      {% elif selected_feed == 'following' %}
+      {{ empty_state("아직 팔로우한 글이 없습니다", "블로거나 카테고리를 팔로우하면 새 글이 여기에 모입니다.", "블로거 둘러보기", "/explore") }}
+      {% elif selected_category_id %}
+      {{ empty_state("조건에 맞는 글이 없습니다", "", "전체 글 보기", "/") }}
+      {% elif visible_post_total %}
+      {# 글은 있지만 이 목록에 남은 것이 없다 (위의 소개 구역이 다 가져갔거나, 쪽 번호가 끝을 넘었다) #}
+      {{ empty_state("더 보일 글이 없습니다", "", "전체 글 보기", "/board/") }}
+      {% elif current_user %}
+      {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+      {% else %}
+      {{ empty_state("아직 글이 없습니다", "새 글이 올라오면 여기에 보입니다.") }}
+      {% endif %}
       {% endfor %}
     </div>
 

@@ -58,16 +58,6 @@
 .bookmark-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .btn-unbookmark { font-size: var(--fs-xs); }
 
-.bookmark-empty,
-.api-empty {
-  border: 1px dashed var(--border-dark);
-  border-radius: var(--card-radius);
-  padding: var(--space-xl) var(--space-md);
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  text-align: center;
-}
-
 /* GitHub 이슈 */
 .issues-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-md); }
 .issues-meta { color: var(--text-muted); font-size: var(--fs-xs); margin-left: var(--space-xs); }

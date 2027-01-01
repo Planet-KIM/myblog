@@ -6,6 +6,7 @@
   Assets: static/css/notifications.css (image fallbacks come from base.html)
 #}
 {% extends "base.html" %}
+{% from "_empty_state.html" import empty_state %}
 {% block title %}알림{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', path='css/notifications.css') }}?v={{ asset_ver('css/notifications.css') }}">
@@ -38,11 +39,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="page-card empty-state">
-    <i class="bi bi-bell empty-state-icon" aria-hidden="true"></i>
-    <p class="empty-state-title">아직 알림이 없어요</p>
-    <p class="empty-state-body">누군가 나를 팔로우하거나 내 글에 댓글을 남기면 여기에 표시됩니다.</p>
-  </div>
+  {{ empty_state("아직 알림이 없습니다", "누군가 나를 팔로우하거나 내 글에 댓글을 남기면 여기에 표시됩니다.") }}
   {% endif %}
 </div>
 {% endblock %}

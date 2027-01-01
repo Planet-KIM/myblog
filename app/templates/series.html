@@ -6,6 +6,7 @@
           data-img-fallback (static/js/image-fallback.js, loaded by base.html).
 #}
 {% extends "base.html" %}
+{% from "_empty_state.html" import empty_state %}
 {% block title %}{{ label }} · 매거진 · Planet KIM{% endblock %}
 
 {% block extra_head %}
@@ -59,10 +60,11 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="page-card empty-state">
-    <i class="bi bi-journal-album empty-state-icon" aria-hidden="true"></i>
-    <p class="empty-state-title">이 매거진에 공개된 글이 없습니다</p>
-  </div>
+  {% if author and author.handle %}
+  {{ empty_state("이 매거진에는 공개된 글이 없습니다", "", "작성자 블로그 보기", "/@" ~ author.handle) }}
+  {% else %}
+  {{ empty_state("이 매거진에는 공개된 글이 없습니다") }}
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

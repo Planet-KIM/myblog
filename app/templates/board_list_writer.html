@@ -12,6 +12,7 @@
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
+{% from "_empty_state.html" import empty_state %}
 
 {% block title %}Archive{% endblock %}
 
@@ -105,19 +106,21 @@
             {{ post_card(post, heading='h2', now=current_time) }}
             {% endfor %}
           {% else %}
-            <div class="empty-state">
+            {# 빈 목록: 조건 때문인지, 정말 없는지에 따라 말이 다르다 (DESIGN.md "빈 화면").
+               조건을 지우는 링크는 js-board-filter-link 를 달지 않는다 (그 링크는 검색어를 유지한다). #}
+            {% if search_query or selected_category_id is not none %}
               {% if selected_scope == 'saved' %}
-              <i class="bi bi-bookmark empty-state-icon" aria-hidden="true"></i>
-              <h2 class="empty-state-title">아직 저장한 글이 없어요</h2>
-              <p class="empty-state-body">북마크한 글이 아직 없습니다. 관심 글을 저장해 보세요.</p>
-              <a href="{{ request.url.include_query_params(scope='all', page=1) }}" class="btn-ghost js-board-filter-link">전체 글 보기</a>
+              {{ empty_state("조건에 맞는 글이 없습니다", "다른 주제를 고르거나 검색어를 바꿔 보세요.", "저장한 글 전체 보기", "/board/?scope=saved") }}
               {% else %}
-              <i class="bi bi-journal-text empty-state-icon" aria-hidden="true"></i>
-              <h2 class="empty-state-title">아직 글이 없어요</h2>
-              <p class="empty-state-body">조건에 맞는 글이 없습니다. 첫 글을 써 보세요.</p>
-              <a href="/board/new" class="btn-travel"><i class="bi bi-pencil"></i> 첫 글 쓰기</a>
+              {{ empty_state("조건에 맞는 글이 없습니다", "다른 주제를 고르거나 검색어를 바꿔 보세요.", "전체 글 보기", "/board/") }}
               {% endif %}
-            </div>
+            {% elif selected_scope == 'saved' %}
+              {{ empty_state("아직 저장한 글이 없습니다", "글의 북마크 버튼을 누르면 여기에 모입니다.", "전체 글 보기", request.url.include_query_params(scope='all', page=1), "js-board-filter-link") }}
+            {% elif current_user %}
+              {{ empty_state("아직 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+            {% else %}
+              {{ empty_state("아직 글이 없습니다", "새 글이 올라오면 여기에 보입니다.") }}
+            {% endif %}
           {% endif %}
         </div>
 

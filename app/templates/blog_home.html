@@ -11,6 +11,7 @@
 #}
 {% extends "base.html" %}
 {% from "_card.html" import post_card %}
+{% from "_empty_state.html" import empty_state %}
 
 {% block title %}{{ owner.blog_title or owner.display_name or ('@' ~ owner.handle) }}{% endblock %}
 
@@ -110,11 +111,13 @@
   {% endif %}
 
   {% else %}
-  <div class="page-card empty-state">
-    <i class="bi bi-journal-text empty-state-icon" aria-hidden="true"></i>
-    <p class="empty-state-title">{% if active_category %}이 카테고리에 글이 없습니다{% else %}아직 공개된 글이 없습니다{% endif %}</p>
-    {% if is_owner %}<a href="/board/new" class="btn-travel">첫 글 쓰기</a>{% endif %}
-  </div>
+  {% if active_category %}
+  {{ empty_state("이 카테고리에는 글이 없습니다", "", "전체 글 보기", "/@" ~ owner.handle) }}
+  {% elif is_owner %}
+  {{ empty_state("아직 공개된 글이 없습니다", "첫 글을 써 보세요.", "글 쓰기", "/board/new") }}
+  {% else %}
+  {{ empty_state("아직 공개된 글이 없습니다", "새 글이 올라오면 여기에 보입니다.", "다른 블로그 둘러보기", "/explore") }}
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

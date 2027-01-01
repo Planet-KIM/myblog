@@ -6,6 +6,7 @@
   Assets: static/css/explore.css (image fallbacks come from base.html)
 #}
 {% extends "base.html" %}
+{% from "_empty_state.html" import empty_state %}
 
 {% block title %}둘러보기 · Planet KIM{% endblock %}
 
@@ -73,10 +74,7 @@
     {% endif %}
 
     {% else %}
-    <div class="page-card empty-state">
-      <i class="bi bi-people empty-state-icon" aria-hidden="true"></i>
-      <p class="empty-state-title">아직 공개된 블로그가 없습니다</p>
-    </div>
+    {{ empty_state("아직 공개된 블로그가 없습니다", "글을 공개한 블로그가 생기면 여기에 보입니다.") }}
     {% endif %}
   </section>
 </div>
