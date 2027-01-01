@@ -611,6 +611,12 @@
 
 .recent-post-item:last-child { border-bottom: 0; }
 
+/* Touch: the rows of 이어 읽기 and 오늘의 작가 are finger-sized. */
+@media (pointer: coarse) {
+  .recent-post-item,
+  .home-author { min-height: var(--tap-min); }
+}
+
 .recent-post-item .rp-title {
   flex: 1;
   overflow: hidden;

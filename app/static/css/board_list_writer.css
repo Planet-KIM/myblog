@@ -104,6 +104,12 @@
   overflow-y: auto;
 }
 
+/* Touch: each row of the sort and topic lists is finger-sized (as chips on narrow screens: see below). */
+@media (pointer: coarse) {
+  .sort-item,
+  .tree-node { min-height: var(--tap-min); }
+}
+
 .sort-item,
 .tree-node {
   display: flex;
@@ -239,5 +245,26 @@
     border: 1px solid var(--border-dark);
     border-radius: var(--radius-full);
     padding: 0.3rem 0.8rem;
+  }
+
+  /* Touch: as chips they keep their look (the same rule as .chip in mobile.css). The
+     row gets the room, and an invisible ::after makes each one finger-sized. */
+  @media (pointer: coarse) {
+    .sort-list,
+    .category-tree { padding-block: 5px; }
+
+    .sort-item,
+    .tree-node { position: relative; min-height: 0; }
+
+    .sort-item::after,
+    .tree-node::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--tap-min));
+      height: max(100%, var(--tap-min));
+      transform: translate(-50%, -50%);
+    }
   }
 }

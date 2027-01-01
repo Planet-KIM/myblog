@@ -8,6 +8,7 @@
   .btn,
   .btn-ghost,
   a.nav-link,
+  .segmented-item,
   .btn-travel {
     min-height: var(--tap-min);
     min-width: var(--tap-min);
@@ -18,7 +19,7 @@
   /* Small links and chips keep their look; an invisible ::after centred on
      each grows what a finger can hit to at least --tap-min on both sides.
      Text links that stand alone in a line: header kicker and byline author,
-     the home cover's author and "읽기" links, "더 보기" (a post card's author
+     the home cover's author and "읽기" links, "더 보기", the site name (a post card's author
      gets its own in post_card.css). Buttons whose own size rule outranks the one above get theirs
      in their own stylesheet (home.css, writer-journey.css). */
   .article-header > .eyebrow a,
@@ -29,6 +30,7 @@
   .section-link,
   .author-card-name,
   .chip,
+  .site-nav .navbar-brand,
   .stories-container .page-link {
     position: relative;
   }
@@ -41,6 +43,7 @@
   .section-link::after,
   .author-card-name::after,
   .chip::after,
+  .site-nav .navbar-brand::after,
   .stories-container .page-link::after {
     content: "";
     position: absolute;

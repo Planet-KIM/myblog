@@ -60,6 +60,15 @@
   line-height: var(--toc-line-height, 1.55);
   transition: color var(--transition-fast);
 }
+/* Touch: each contents row is finger-sized. */
+@media (pointer: coarse) {
+  .post-toc a,
+  .post-toc-strip-list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-min);
+  }
+}
 .post-toc li.lvl-3 a,
 .post-toc-strip-list li.lvl-3 a {
   padding-left: calc(var(--toc-link-indent, 0px) + var(--space-md));

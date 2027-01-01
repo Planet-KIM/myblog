@@ -37,4 +37,8 @@
   border-bottom: 1px solid var(--border-light);
 }
 .author-card-more a:last-child { border-bottom: 0; }
+/* Touch: each row is finger-sized. */
+@media (pointer: coarse) {
+  .author-card-more a { display: flex; align-items: center; min-height: var(--tap-min); }
+}
 .author-card-more a:hover { color: var(--primary); }
