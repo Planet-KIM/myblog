@@ -7,11 +7,20 @@ Plain data only (no functions): ``cv_profile`` (name, contacts, Korean/English
 role and intro), ``education``, ``experience`` (lab position; bullets may use
 inline Markdown such as ``**bold**``), ``industry`` (jobs per language),
 ``skill_palette`` (skill kind -> chip background colour), ``skills`` (chips
-grouped by area, each with a ``kind`` key into ``skill_palette``) and
+grouped by area, each with a ``kind`` key into ``skill_palette`` and, for a
+Korean ``label``, a ``label_en`` shown on the English page) and
 ``projects`` (list of dicts with ``start_year``/``end_year`` for sorting and
 ``*_ko``/``*_en`` text), plus ``research_interest`` (the toggled
-"Research Interest" section: a title and subtitled bullet groups).
+"Research Interest" section: a title and subtitled bullet groups) and
+``cv_posts`` (whose posts with which tag are listed beside the CV).
+
+A project link is ``{"label", "url"}``. A service that only runs inside the
+lab network has ``"internal": True`` instead of a ``url``: the page shows its
+name with a note and never its address.
 """
+
+# Posts listed beside the CV: this account's public posts carrying this tag.
+cv_posts = {"handle": "kdw59520", "tag": "논문리뷰"}
 
 # -----------------------
 # 기본 프로필/경력/학력
@@ -23,20 +32,17 @@ cv_profile = {
     "email": "kdw59520@gmail.com",
     "github": "https://github.com/Planet-KIM",
     # "website": "https://your-portfolio-example.com",
-    "role_ko": "KAIST 의과학대학원(GSMSE) jklab 연구원 · AI 시스템 및 데이터 엔지니어링",
-    "role_en": "Research Engineer, KAIST GSMSE jklab · AI Systems & Data Engineering",
+    "role_ko": "KAIST 의과학대학원(GSMSE) jklab 연구원 · 유전체 서열 모델과 연구 업무의 AI 전환(AX)",
+    "role_en": "Researcher, KAIST GSMSE jklab · Genomic Sequence Models & AI Transformation (AX) of Research Workflows",
     "intro_ko": (
-        "대규모 데이터 기반의 AI 모델 아키텍처 분석 및 시스템 최적화(MLOps)를 통한 실용적 문제 해결에 전문성을 갖추고 있습니다. "
-        "Transformer, CNN 기반 Sequence Modeling, 병렬/분산 컴퓨팅, 알고리즘 설계 역량을 바탕으로 "
-        "방대한 유전체 데이터를 활용하는 Multi-Model Ensemble 시스템 구축, 모델 재현성(Reproducibility) 확보, "
-        "AI 모델 아키텍처 개선 연구를 수행해왔습니다."
+        "유전체 서열을 입력으로 받는 딥러닝 모델을 재현·분석하고, 이를 연구자가 매일 쓰는 시스템으로 만들어 왔습니다. "
+        "SpliceAI, LaBranchoR, Optimus 5′UTR를 PyTorch로 재구현하고 SpliceAI의 구조를 분석해 대체 구조를 실험했으며, "
+        "이 모델들을 하나의 변이 해석 플랫폼(Genomic DataPortal)으로 통합해 3년간 연구실에서 운영하고 있습니다."
     ),
-
     "intro_en": (
-        "I specialize in AI model architecture analysis and practical problem-solving through MLOps on large datasets. "
-        "Leveraging skills in Transformer/CNN-based Sequence Modeling, parallel/distributed computing, and algorithmic design, "
-        "I have built Multi-Model Ensemble systems, ensured model reproducibility, and "
-        "conducted architecture improvement research using massive genomic data."
+        "I reproduce and analyze deep learning models that take genomic sequence as input, and turn them into systems researchers use every day. "
+        "I re-implemented SpliceAI, LaBranchoR and Optimus 5′UTR in PyTorch, analyzed SpliceAI's architecture and experimented with alternatives, "
+        "and integrated these models into one variant-interpretation platform (Genomic DataPortal) that I have run in the lab for three years."
     ),
 }
 
@@ -57,7 +63,7 @@ education = {
     },
     "en": {
         "title": "B.S. in Information & Communication Engineering, Hanbat University",
-        "period": "2016 – 2022 (Graduated Feb 2022)",
+        "period": "Graduated Feb 2021",
         "desc": (
             "Completed coursework in algorithms, computer networks, signal processing, "
             "machine learning, deep learning, and data analysis."
@@ -161,21 +167,21 @@ skills = {
         {"label": "VEP", "kind": "bioai"},
     ],
     "se": [
-        {"label": "Python 최적화", "kind": "python"},
-        {"label": "모듈화 · 리팩토링", "kind": "infra"},
-        {"label": "대규모 코드베이스 재설계", "kind": "infra"},
-        {"label": "API 설계/구현", "kind": "infra"},
-        {"label": "Pipeline 구축", "kind": "ai"},
-        {"label": "GPU 최적화", "kind": "infra"},
-        {"label": "병렬 처리", "kind": "infra"},
-        {"label": "Production 배포", "kind": "infra"},
+        {"label": "Python 최적화", "label_en": "Python optimization", "kind": "python"},
+        {"label": "모듈화 · 리팩토링", "label_en": "Modularization · Refactoring", "kind": "infra"},
+        {"label": "대규모 코드베이스 재설계", "label_en": "Large codebase redesign", "kind": "infra"},
+        {"label": "API 설계/구현", "label_en": "API design & implementation", "kind": "infra"},
+        {"label": "Pipeline 구축", "label_en": "Pipeline development", "kind": "ai"},
+        {"label": "GPU 최적화", "label_en": "GPU optimization", "kind": "infra"},
+        {"label": "병렬 처리", "label_en": "Parallel processing", "kind": "infra"},
+        {"label": "Production 배포", "label_en": "Production deployment", "kind": "infra"},
     ],
     "data": [
         {"label": "Large-Scale Sequence Data", "kind": "data"},
         {"label": "Variant datasets", "kind": "data"},
-        {"label": "대규모 전처리", "kind": "data"},
-        {"label": "모델 평가 자동화", "kind": "stats"},
-        {"label": "통계적 분석", "kind": "stats"},
+        {"label": "대규모 전처리", "label_en": "Large-scale preprocessing", "kind": "data"},
+        {"label": "모델 평가 자동화", "label_en": "Automated model evaluation", "kind": "stats"},
+        {"label": "통계적 분석", "label_en": "Statistical analysis", "kind": "stats"},
         {"label": "Computational genomics & sequence analysis", "kind": "data"},
     ],
 }
@@ -196,7 +202,7 @@ projects = [
         "bullets_ko": [
             "실험실 요청을 기반으로 인간–마우스–래빗 등 주요 모델동물 간 서열 보존도를 비교하여 off-target 위험을 정량화하는 도구를 직접 제안·설계·구현.",
             "multi-species alignment, edit distance, wobble-aware mismatch 모델을 결합하여 종별 보존도와 off-target 위험도를 계산하는 알고리즘 개발.",
-            "ASO-design 결과 파일을 입력으로 받아 각 후보 ASO의 cross-species conservation 지표를 자동 계산하고 CSV로 반환하는 pipepline 구축.",
+            "ASO-design 결과 파일을 입력으로 받아 각 후보 ASO의 cross-species conservation 지표를 자동 계산하고 CSV로 반환하는 pipeline 구축.",
             "해당 알고리즘을 모듈화(ASOPIPE)하고 웹 UI(ASOVIEW)를 제작하여 연구실 내에서 실제 서비스로 운영, 전임상 실험 설계 지원.",
         ],
         "bullets_en": [
@@ -208,7 +214,7 @@ projects = [
         "links": [
             {"label": "GitHub: ASOPIPE (module)", "url": "https://github.com/Planet-KIM/ASOPIPE"},
             {"label": "GitHub: ASOVIEW (web UI)", "url": "https://github.com/Planet-KIM/asoview"},
-            {"label": "Live Service (Internal Lab Deployment)", "url": "http://143.248.208.160:4043/tasks"},
+            {"label": "Live Service", "internal": True},
         ],
     },
     {
@@ -223,18 +229,18 @@ projects = [
             "SpliceAI, MaxEntScan, LaBranchoR, VEP, Optimus 5′UTR 등 이질적인 모델들을 재현·최적화하고 공통 Python 모듈로 통합.",
             "연구팀의 생물학적 분류 체계(Taxonomy)를 **Rule-based Decision Layer로 추상화**하고, 다중 AI 모델의 score를 결합해 최종 임상 등급을 결정하는 **앙상블 추론 알고리즘**을 구현·자동화.",
             "Genomic DataPortal에 배포하여 브라우저 기반 변이 탐색 도구로 제공.",
-            "이 플랫폼은 연구실의 **Nature(2023) 논문**에서 ASO Amenability 분석의 **핵심 계산 백엔드(Computational Backbone)**로 활용되었으며, **논문 저자 연구진과 협력하여** 해당 시스템의 프로그래밍 구현을 전담.",
+            "연구실의 **Nature(2023) 논문** 연구에 참여연구원으로 참여(저자 아님)하여, 논문의 ASO Amenability 분석 pipeline을 **Python 모듈과 웹 서비스로 구현**.",
         ],
         "bullets_en": [
             "Reproduced and optimized heterogeneous models (SpliceAI, MaxEntScan, LaBranchoR, VEP, Optimus 5′UTR) and integrated them into a shared Python module.",
             "**Abstracted the team's biological taxonomy into a Rule-based Decision Layer** and implemented an **Ensemble Inference Algorithm** that combines scores from multiple models for final clinical classification.",
             "Deployed the pipeline to the lab’s Genomic DataPortal for browser-based variant exploration.",
-            "The platform served as the **Computational Backbone** for ASO amenability analyses in a **Nature (2023) study** from the lab, for which I collaborated with the authors' research team to implement the entire system.",
+            "Took part in the lab's **Nature (2023) study** as a participating researcher (not an author), implementing the paper's ASO amenability analysis pipeline **as a Python module and a web service**.",
         ],
         "links": [
             {
                 "label": "DataPortal (ASO Amenability)",
-                "url": "http://143.248.208.160:4042/asoamenable",
+                "internal": True,
             },
             {
                 "label": "GitHub: jklabkaist/third_party",
@@ -288,7 +294,7 @@ projects = [
         "links": [
             {
                 "label": "DataPortal (SpliceAI)",
-                "url": "http://143.248.208.160:4042/spliceai",
+                "internal": True,
             },
             {
                 "label": "GitHub: jkspliceai",
@@ -371,7 +377,7 @@ projects = [
         "links": [
             {
                 "label": "Genomic DataPortal (Variant analysis)",
-                "url": "http://143.248.208.160:4042/",
+                "internal": True,
             },
             {
                 "label": "GitHub: jkportal",
@@ -402,7 +408,7 @@ projects = [
         "links": [
             {
                 "label": "Grade Portal",
-                "url": "http://143.248.208.160:9121/lectures",
+                "internal": True,
             },
         ],
 }
@@ -417,30 +423,35 @@ research_interest = {
     "title": "RESEARCH INTEREST (연구 관심사)",
     "sections": [
         {
-            "subtitle": "1. Data-Driven Discovery & Custom AI Modeling (데이터 기반 발견 및 맞춤형 AI 모델링)",
+            "subtitle": "1. Genomic Sequence Modeling (유전체 서열 모델)",
             "bullets": [
-                "데이터를 분석하여 숨겨진 통찰을 발견하고, 이를 해결하기 위한 맞춤형 인공지능 모델 및 알고리즘을 연구합니다.",
-                "데이터 심층 분석을 통한 도메인 특화 문제 정의 및 새로운 패턴 발견",
-                "발견된 문제 해결을 위한 새로운/맞춤형 인공지능 모델 설계 및 개발",
-                "데이터 특성 기반 Feature Engineering 및 알고리즘 선택 전략 연구",
+                "DNA·RNA 서열만으로 스플라이싱, 번역 효율 같은 분자 수준의 결과를 예측하는 sequence model을 연구하고자 합니다.",
+                "jklab에서 SpliceAI, LaBranchoR, Optimus 5′UTR를 재현·재구현하고 SpliceAI 2, AlphaGenome을 다루면서 갖게 된 관심",
+                "서열에서 변이의 영향을 예측하는 모델의 설계와 학습",
             ],
         },
         {
-            "subtitle": "2. Module Reimplementation & System Optimization (모듈 재구현 및 시스템 최적화)",
+            "subtitle": "2. Long-range Context & Architecture (긴 문맥과 모델 구조)",
             "bullets": [
-                "이론적 알고리즘·기존 모듈 재구현 및 개선을 통해 시스템 성능과 효율성을 극대화하는 연구에 집중합니다.",
-                "기존 알고리즘 / 핵심 모듈의 재구현 및 최적화 연구",
-                "병렬 처리·시스템 구조 설계를 통한 컴퓨팅 자원 활용 효율화",
-                "속도·메모리·안정성 측면에서의 연구 시스템 개선",
+                "서열 모델이 먼 거리의 신호를 얼마나, 어떤 구조로 읽어야 하는지에 관심이 있습니다.",
+                "Dilated convolution, residual 구조, attention이 긴 서열 문맥을 다루는 방식의 비교",
+                "SpliceAI의 dilated convolution 구조를 분석하고 대체 구조를 실험한 경험에서 출발",
             ],
         },
         {
-            "subtitle": "3. AI Platform & Service Development (AI 플랫폼 및 서비스 개발)",
+            "subtitle": "3. Reproducibility & Evaluation (재현성과 평가)",
             "bullets": [
-                "연구 결과를 실제 서비스로 전달하는 백엔드 플랫폼과 운영 기술을 연구합니다.",
-                "AI/최적화 모듈을 위한 안정적 API 설계 및 구축",
-                "PoC/MVP 사용자 플랫폼 개발 및 배포",
-                "재현성·운영 효율성을 높이는 MLOps/DevOps 방법론 연구",
+                "서로 다른 서열 모델을 같은 데이터와 지표로 다시 돌려 공정하게 비교하는 방법에 관심이 있습니다.",
+                "논문 모델의 재현과 재구현을 통한 주장 검증",
+                "변이 효과 예측 모델의 평가 방법",
+            ],
+        },
+        {
+            "subtitle": "4. AI Transformation of Research Workflows (연구 업무의 AI 전환, AX)",
+            "bullets": [
+                "연구된 모델이 실제 업무에서 쓰이도록 만드는 일에 관심이 있습니다.",
+                "여러 예측 모델을 하나의 추론 시스템과 API로 묶어 연구자가 매일 쓰는 도구로 제공",
+                "Genomic DataPortal을 설계·운영하며 연구실의 변이 해석 업무를 모델 기반으로 바꾼 경험에서 출발",
             ],
         },
     ],

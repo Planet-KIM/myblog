@@ -356,3 +356,6 @@
     align-items: center !important;
   }
 }
+
+/* A service that only runs inside the lab network: named, not linked. */
+.main-cv .timeline-link-internal { color: var(--text-muted); }

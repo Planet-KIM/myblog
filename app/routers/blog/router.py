@@ -44,7 +44,9 @@ from app.services.home_sections import (
 from app.services.category_counts import collect_descendant_category_ids
 from app.services.recommendations import get_recommended_blogs
 from app.services.static_assets import asset_version
+from app.services.cv_posts import tagged_public_posts
 from app.cv_content import (
+    cv_posts,
     cv_profile,
     education,
     experience,
@@ -621,40 +623,20 @@ def main_page(
     published: bool = False,
     current_user: Optional[models.User] = Depends(get_current_user_optional),
 ):
-    """
-    CV 메인(/main)
+    """Show the CV page (/main).
 
-    Recent Posts:
-      - 작성 후 1일 이내(posted within last 24h)만 조회
-      - 비로그인: public만
-      - 로그인: public + 내가 쓴 private
-    """
-    q = db.query(models.BoardPost)
-    cutoff = datetime.utcnow() - timedelta(days=1)
+    Args:
+        request: The incoming request.
+        db: Database session.
+        published: Passed to the template as is.
+        current_user: The logged-in user, or None.
 
-    if current_user:
-        recent_posts = (
-            q.filter(
-                models.BoardPost.created_at >= cutoff,
-                or_(
-                    models.BoardPost.is_private == False,
-                    models.BoardPost.user_id == current_user.id,
-                ),
-            )
-            .order_by(models.BoardPost.created_at.desc())
-            .limit(5)
-            .all()
-        )
-    else:
-        recent_posts = (
-            q.filter(
-                models.BoardPost.is_private == False,
-                models.BoardPost.created_at >= cutoff,
-            )
-            .order_by(models.BoardPost.created_at.desc())
-            .limit(5)
-            .all()
-        )
+    Returns:
+        The ``main.html`` page: the CV from ``app.cv_content`` (projects newest
+        first) and, beside it, the CV owner's public posts with the tag named
+        in ``cv_content.cv_posts`` (their paper analyses).
+    """
+    paper_posts = tagged_public_posts(db, cv_posts["handle"], cv_posts["tag"])
 
     # 프로젝트는 end_year(없으면 현재=9999), start_year 기준으로 내림차순 정렬
     sorted_projects = sorted(
@@ -684,7 +666,7 @@ def main_page(
         {
             "request": request,
             "published": published,
-            "recent_posts": recent_posts,
+            "paper_posts": paper_posts,
             "current_user": current_user,
             "cv": cv,
             "current_year": datetime.utcnow().year,

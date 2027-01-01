@@ -1,10 +1,12 @@
 {#
   main.html: About / CV page (/main) — Korean and English CV versions with a
   KO/EN switch, Skills/Research switch, page theme button, print-to-PDF
-  button and the recent-posts sidebar.
+  button and the "논문 분석 글" sidebar (left out when there are no posts).
   Context: cv (profile/education/experience/industry/skills/projects/
-  research_interest dict), recent_posts (list[BoardPost]), current_year (int),
-  published (bool).
+  research_interest dict; a project link with `internal` is shown as a name
+  with a note, without an address), paper_posts (list[BoardPost]: the CV
+  owner's public posts with the tag set in cv_content.cv_posts),
+  current_year (int), published (bool).
   Assets: static/css/main-cv.css, static/js/main-cv.js
 #}
 {% extends "base.html" %}
@@ -12,7 +14,7 @@
 {% block title %}About · Planet KIM{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/main-cv.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/main-cv.css') }}?v={{ asset_ver('css/main-cv.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -221,7 +223,7 @@
             </ul>
             <div class="timeline-links">
               {% for link in p.links %}
-                <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% if not loop.last %} · {% endif %}
+                {% if link.internal %}<span class="timeline-link-internal">{{ link.label }} (KAIST 내부 서비스 · 요청 시 시연 가능)</span>{% else %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endif %}{% if not loop.last %} · {% endif %}
               {% endfor %}
             </div>
           </div>
@@ -318,7 +320,7 @@
             <div>
               {% for s in cv.skills.ml %}
                 <span class="tech-badge" data-kind="{{ s.kind }}">
-                  {{ s.label }}
+                  {{ s.label_en or s.label }}
                 </span>
               {% endfor %}
             </div>
@@ -329,7 +331,7 @@
             <div>
               {% for s in cv.skills.bioai %}
                 <span class="tech-badge" data-kind="{{ s.kind }}">
-                  {{ s.label }}
+                  {{ s.label_en or s.label }}
                 </span>
               {% endfor %}
             </div>
@@ -340,7 +342,7 @@
             <div>
               {% for s in cv.skills.se %}
                 <span class="tech-badge" data-kind="{{ s.kind }}">
-                  {{ s.label }}
+                  {{ s.label_en or s.label }}
                 </span>
               {% endfor %}
             </div>
@@ -351,7 +353,7 @@
             <div>
               {% for s in cv.skills.data %}
                 <span class="tech-badge" data-kind="{{ s.kind }}">
-                  {{ s.label }}
+                  {{ s.label_en or s.label }}
                 </span>
               {% endfor %}
             </div>
@@ -383,7 +385,7 @@
             </ul>
             <div class="timeline-links">
               {% for link in p.links %}
-                <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% if not loop.last %} · {% endif %}
+                {% if link.internal %}<span class="timeline-link-internal">{{ link.label }} (internal KAIST service · demo on request)</span>{% else %}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endif %}{% if not loop.last %} · {% endif %}
               {% endfor %}
             </div>
           </div>
@@ -393,25 +395,25 @@
 
     </div>
 
-    <!-- RIGHT: RECENT POSTS -->
+    <!-- RIGHT: PAPER ANALYSES -->
+    {% if paper_posts %}
     <div class="col-lg-4 cv-sidebar">
       <section class="cv-sidebar-inner">
         <h2 class="cv-side-title">
-          최근 글
+          논문 분석 글
           <a href="/board/" class="cv-side-link">전체 보기 <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </h2>
         <ul class="list-group cv-recent-list">
-          {% for post in recent_posts %}
+          {% for post in paper_posts %}
             <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-              <a href="/board/{{ post.id }}">{{ post.title }}</a>
-              <span class="cv-period">{{ post.created_at.strftime("%m-%d") }}</span>
+              <a href="/board/{{ post.id }}">{{ post.title|title_label }}</a>
+              <span class="cv-period">{{ post.created_at.strftime("%Y.%m") }}</span>
             </li>
-          {% else %}
-            <li class="list-group-item text-muted">아직 작성된 글이 없습니다.</li>
           {% endfor %}
         </ul>
       </section>
     </div>
+    {% endif %}
   </div>
 
   <!-- FOOTER -->
