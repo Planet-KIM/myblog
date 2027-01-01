@@ -201,7 +201,7 @@
 <div class="row g-4 g-lg-5 home-body">
   <div class="col-lg-8" id="latest-posts">
     <div class="home-list-head">
-      <h2>{% if search_query %}'{{ search_query }}' 검색 결과{% else %}최신 글{% endif %}</h2>
+      <h2>{% if search_query %}'{{ search_query }}' 검색 결과{% elif selected_feed == 'following' %}팔로우한 글{% elif selected_feed == 'recommended' %}추천 글{% else %}최신 글{% endif %}</h2>
       <nav class="nav nav-underline" aria-label="피드">
         {% set _keep = ('&category_id=' ~ selected_category_id if selected_category_id else '') ~ ('&q=' ~ (search_query|urlencode) if search_query else '') ~ '&sort=' ~ selected_sort %}
         {% for key, label in (('latest', '최신'), ('following', '팔로잉'), ('recommended', '추천')) %}
@@ -238,8 +238,6 @@
       <i class="bi bi-lock" aria-hidden="true"></i> 팔로잉 피드는 로그인 후 사용할 수 있습니다.
       <a href="/auth/login">로그인하기</a>
     </p>
-    {% elif selected_feed == "following" and following_empty %}
-    <p class="home-notice">아직 팔로우한 작성자나 카테고리가 없습니다. 아래 글의 팔로우 버튼이나 오늘의 작가에서 시작해 보세요.</p>
     {% endif %}
 
     <div class="post-list post-card-list">
@@ -269,7 +267,7 @@
         <a href="/" class="btn btn-primary">검색 초기화</a>
         {% elif selected_feed == 'following' %}
         <p class="empty-state-title">팔로잉 피드가 비어 있어요</p>
-        <p class="empty-state-body">관심 있는 블로거를 팔로우하면 여기에서 모아볼 수 있어요.</p>
+        <p class="empty-state-body">블로거나 카테고리를 팔로우하면 새 글이 여기에 모여요. 오늘의 작가나 블로거 둘러보기에서 시작해 보세요.</p>
         <a href="/explore" class="btn btn-primary">블로거 둘러보기</a>
         {% else %}
         <p class="empty-state-title">아직 글이 없습니다</p>
@@ -313,8 +311,9 @@
               <span class="avatar" aria-hidden="true">{{ (b.user.display_name or b.user.handle or '?')[0]|upper }}</span>
               {% endif %}
               <span class="home-author-text">
-                <strong>{{ b.user.blog_title or b.user.display_name or ('@' ~ b.user.handle) }}</strong>
-                <small>@{{ b.user.handle }} · 글 {{ b.post_count }}</small>
+                {% set _name = b.user.blog_title or b.user.display_name %}
+                <strong>{{ _name or ('@' ~ b.user.handle) }}</strong>
+                <small>{% if _name %}@{{ b.user.handle }} · {% endif %}글 {{ b.post_count }}</small>
               </span>
             </a>
             {% if not current_user or b.user.id != current_user.id %}
