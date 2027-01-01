@@ -11,8 +11,6 @@
 {% block title %}{% if q %}'{{ q }}' 검색{% else %}검색{% endif %} · Planet KIM{% endblock %}
 
 {% block extra_head %}
-{# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
-<link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}?v={{ asset_ver('css/post_card.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/search.css') }}?v={{ asset_ver('css/search.css') }}">
 {% endblock %}
