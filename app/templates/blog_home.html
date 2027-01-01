@@ -15,6 +15,8 @@
 {% block title %}{{ owner.blog_title or owner.display_name or ('@' ~ owner.handle) }}{% endblock %}
 
 {% block extra_head %}
+{# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
+<link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
 <link rel="alternate" type="application/rss+xml" title="{{ owner.blog_title or owner.display_name or ('@' ~ owner.handle) }} RSS" href="/@{{ owner.handle }}/rss">
 <link rel="stylesheet" href="{{ url_for('static', path='css/blog_home.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}">
