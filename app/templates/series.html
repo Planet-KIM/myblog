@@ -11,7 +11,7 @@
 {% block extra_head %}
 {# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
 <link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', path='css/series.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/series.css') }}?v={{ asset_ver('css/series.css') }}">
 {% endblock %}
 
 {% block content %}

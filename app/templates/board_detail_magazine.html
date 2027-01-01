@@ -201,7 +201,7 @@
   "isPrivate": post.is_private or false
 }|tojson }}</script>
 {% include "_reading_position.html" %}
-<script src="{{ url_for('static', path='js/board_detail.js') }}"></script>
+<script src="{{ url_for('static', path='js/board_detail.js') }}?v={{ asset_ver('js/board_detail.js') }}"></script>
 <script src="{{ url_for('static', path='js/board_detail_magazine.js') }}?v={{ asset_ver('js/board_detail_magazine.js') }}"></script>
 <script src="{{ url_for('static', path='js/citations.js') }}?v={{ asset_ver('js/citations.js') }}" defer></script>
 <script src="{{ url_for('static', path='js/bilingual.js') }}?v={{ asset_ver('js/bilingual.js') }}"></script>

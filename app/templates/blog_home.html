@@ -18,7 +18,7 @@
 {# Public reading pages share this: keyboard focus ring for nav links (focus_ring.css). #}
 <link rel="stylesheet" href="{{ url_for('static', path='css/focus_ring.css') }}?v={{ asset_ver('css/focus_ring.css') }}">
 <link rel="alternate" type="application/rss+xml" title="{{ owner.blog_title or owner.display_name or ('@' ~ owner.handle) }} RSS" href="/@{{ owner.handle }}/rss">
-<link rel="stylesheet" href="{{ url_for('static', path='css/blog_home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/blog_home.css') }}?v={{ asset_ver('css/blog_home.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post_card.css') }}?v={{ asset_ver('css/post_card.css') }}">
 {% endblock %}
 
@@ -123,5 +123,5 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', path='js/plate_tint.js') }}?v={{ asset_ver('js/plate_tint.js') }}"></script>
-<script src="{{ url_for('static', path='js/blog_home.js') }}"></script>
+<script src="{{ url_for('static', path='js/blog_home.js') }}?v={{ asset_ver('js/blog_home.js') }}"></script>
 {% endblock %}

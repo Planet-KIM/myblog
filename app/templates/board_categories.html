@@ -13,7 +13,7 @@
 {% block title %}카테고리 관리 · Planet KIM{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/categories.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/categories.css') }}?v={{ asset_ver('css/categories.css') }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css">
 {% endblock %}
 
@@ -31,7 +31,7 @@
 {% endif %}
 
 {% if success %}
-<script src="{{ url_for('static', path='js/categories-flash.js') }}" data-message="{{ success }}"></script>
+<script src="{{ url_for('static', path='js/categories-flash.js') }}?v={{ asset_ver('js/categories-flash.js') }}" data-message="{{ success }}"></script>
 {% endif %}
 
 <!-- Chart data (parsed by categories.js) -->
@@ -236,5 +236,5 @@
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('static', path='js/categories.js') }}"></script>
+<script src="{{ url_for('static', path='js/categories.js') }}?v={{ asset_ver('js/categories.js') }}"></script>
 {% endblock %}

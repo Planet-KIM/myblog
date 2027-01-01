@@ -8,7 +8,7 @@
 {% extends "base.html" %}
 {% block title %}알림{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/notifications.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/notifications.css') }}?v={{ asset_ver('css/notifications.css') }}">
 {% endblock %}
 
 {% block content %}

@@ -11,7 +11,7 @@
 {% block title %}이메일 인증 · Planet KIM{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}?v={{ asset_ver('css/auth.css') }}">
 {% endblock %}
 
 {% block content %}

@@ -15,7 +15,7 @@
 {% block title %}내 대시보드{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/me.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/me.css') }}?v={{ asset_ver('css/me.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -228,5 +228,5 @@
   </section>
 </div>
 
-<script src="{{ url_for('static', path='js/me.js') }}"></script>
+<script src="{{ url_for('static', path='js/me.js') }}?v={{ asset_ver('js/me.js') }}"></script>
 {% endblock %}

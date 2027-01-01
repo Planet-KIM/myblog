@@ -10,7 +10,7 @@
 {% block title %}프로필 편집{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/profile_edit.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/profile_edit.css') }}?v={{ asset_ver('css/profile_edit.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -105,5 +105,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', path='js/profile_edit.js') }}"></script>
+<script src="{{ url_for('static', path='js/profile_edit.js') }}?v={{ asset_ver('js/profile_edit.js') }}"></script>
 {% endblock %}

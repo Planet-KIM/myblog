@@ -29,7 +29,7 @@
 <!-- Highlight.js — 구문 색은 markdown-rendering.css 가 정의 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
-<link rel="stylesheet" href="{{ url_for('static', path='css/board_detail_writer.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/board_detail_writer.css') }}?v={{ asset_ver('css/board_detail_writer.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/bilingual.css') }}?v={{ asset_ver('css/bilingual.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post-link.css') }}?v={{ asset_ver('css/post-link.css') }}">
 {% endblock %}
@@ -174,6 +174,6 @@
   "isPrivate": post.is_private or false
 }|tojson }}</script>
 {% include "_reading_position.html" %}
-<script src="{{ url_for('static', path='js/board_detail.js') }}"></script>
-<script src="{{ url_for('static', path='js/board_detail_writer.js') }}"></script>
+<script src="{{ url_for('static', path='js/board_detail.js') }}?v={{ asset_ver('js/board_detail.js') }}"></script>
+<script src="{{ url_for('static', path='js/board_detail_writer.js') }}?v={{ asset_ver('js/board_detail_writer.js') }}"></script>
 {% endblock %}

@@ -5,7 +5,7 @@
    Assets: static/css/author_card.css (the accent color arrives as --author-accent);
    a broken avatar is hidden by data-img-fallback (static/js/image-fallback.js). #}
 {% if post.user and post.user.handle %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/author_card.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='css/author_card.css') }}?v={{ asset_ver('css/author_card.css') }}">
 <section class="page-card author-card no-print">
   {% if post.user.avatar_url %}
   <img src="{{ post.user.avatar_url }}" alt="" class="avatar avatar-lg" data-img-fallback="hide"

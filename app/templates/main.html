@@ -435,6 +435,6 @@
 </div>
 
 <!-- LANG & THEME TOGGLE SCRIPT -->
-<script src="{{ url_for('static', path='js/main-cv.js') }}"></script>
+<script src="{{ url_for('static', path='js/main-cv.js') }}?v={{ asset_ver('js/main-cv.js') }}"></script>
 
 {% endblock %}
