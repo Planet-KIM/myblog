@@ -37,6 +37,12 @@ _RULE_CHARS = ({"-"}, {"*"}, {"_"}, {"="})
 _TABLE_RULE_CHARS = set("|:- \t")
 
 _TAG = re.compile(r"<[^<>]+>")
+# 글자 사이에 놓이는 서식 태그. 공백으로 바꾸면 "<a>지난 글</a>은" 이 "지난 글 은" 이 된다.
+# <span> 은 넣지 않는다: 매거진 블록은 시간·라벨 같은 조각을 <span> 으로 나눠 배치한다.
+_INLINE_TAG = re.compile(
+    r"</?(?:a|abbr|b|cite|code|del|em|i|ins|kbd|mark|q|s|small|strike|strong|sub|sup|u)(?:\s[^<>]*)?>",
+    re.IGNORECASE,
+)
 _LINE_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
 _BLOCK_NAMES = r"h[1-6]|p|div|li|blockquote|section|article|header|footer|tr|td|th"
 _BLOCK_CLOSE = re.compile(rf"</({_BLOCK_NAMES})>", re.IGNORECASE)
@@ -239,7 +245,8 @@ def markdown_to_plain(text: str, max_len: int | None = 180, lang: str = DEFAULT_
     text = strip_inline_markdown("\n".join(_strip_block_markers(line) for line in text.split("\n")))
 
     # 3) 태그 제거 -> 엔티티 복원 -> 잔재 태그 재제거
-    plain = strip_tags(text)
+    #    (글자 사이 태그는 흔적 없이, 문단·줄바꿈 같은 나머지 태그는 공백으로)
+    plain = strip_tags(_INLINE_TAG.sub("", text))
     plain = html_module.unescape(plain)
     plain = strip_tags(plain)
 

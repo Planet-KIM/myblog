@@ -49,7 +49,7 @@ from app.services.ratelimit import enforce
 from app.services.seo import post_jsonld, breadcrumb_jsonld, post_meta
 from app.services.static_assets import asset_version
 from app.services.bilingual import has_pairs, pick_language
-from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, strip_tags
+from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, markdown_to_plain, strip_tags
 from app.services.post_media import extract_first_image
 from app.services.post_type import detect_post_type, post_type_label
 from app.services.reading_time import estimate_reading_minutes
@@ -1568,7 +1568,7 @@ def board_list(
     # 읽기 시간(글 상세와 같은 계산), 글 유형 라벨과 썸네일(다른 목록의 카드와 같은 규칙)
     for post in posts:
         source = post.content_html or post.content or ""
-        label = label_card(post.title, post.show_title, create_preview(post.content_html, post.content))
+        label = label_card(post.title, post.show_title, markdown_to_plain(source))
         post.display_title = label.title or UNTITLED_LABEL
         post.has_own_title = label.has_own_title
         post.preview = label.preview
