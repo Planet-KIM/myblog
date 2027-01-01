@@ -18,18 +18,16 @@
   /* Small links and chips keep their look; an invisible ::after centred on
      each grows what a finger can hit to at least --tap-min on both sides.
      Text links that stand alone in a line: header kicker and byline author,
-     the home cover's author and "읽기" links, list authors and titles,
-     "더 보기". Buttons whose own size rule outranks the one above get theirs
+     the home cover's author and "읽기" links, "더 보기" (a post card's author
+     gets its own in post_card.css). Buttons whose own size rule outranks the one above get theirs
      in their own stylesheet (home.css, writer-journey.css). */
   .article-header > .eyebrow a,
   .article-header > a.eyebrow,
   .byline-author a,
-  .post-row-author,
   .cover-author,
   .cover-links a,
   .section-link,
   .author-card-name,
-  .story-title,
   .chip,
   .stories-container .page-link {
     position: relative;
@@ -38,12 +36,10 @@
   .article-header > .eyebrow a::after,
   .article-header > a.eyebrow::after,
   .byline-author a::after,
-  .post-row-author::after,
   .cover-author::after,
   .cover-links a::after,
   .section-link::after,
   .author-card-name::after,
-  .story-title::after,
   .chip::after,
   .stories-container .page-link::after {
     content: "";
@@ -58,8 +54,6 @@
 
 @media (max-width: 575.98px) {
   .site-nav .navbar-brand { font-size: 1.15rem; }
-
-  .travel-card .card-body { padding: var(--space-md); }
 
   .toast-container {
     top: 64px;
@@ -142,7 +136,6 @@
     color: black;
   }
 
-  .travel-card,
   .page-card {
     border: 1px solid #ddd;
     box-shadow: none;

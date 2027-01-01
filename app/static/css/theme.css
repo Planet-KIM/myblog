@@ -365,8 +365,7 @@ a.badge-tint:hover { background-color: color-mix(in srgb, var(--tone) 18%, trans
 .article-content,
 .magazine-content,
 .markdown-body,
-.card-preview,
-.story-preview {
+.card-preview {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
