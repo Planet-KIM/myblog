@@ -3,7 +3,8 @@
   AJAX pager, unbookmark), approved internal APIs (copy samples) and GitHub
   issues (whole-card links).
   Context: current_user, selected_tab ('bookmarks'|'apis'|'issues');
-  bookmarks: bookmarked_posts, total_bookmarks, categories,
+  bookmarks: bookmarked_posts (each with display_title, preview, thumbnail,
+  view_count, like_count, bookmark_saved_at), total_bookmarks, categories,
   bookmark_category_counts, search_query, selected_category_id, selected_sort,
   current_page, total_pages; apis: approved_api_catalog; issues: github_repo,
   github_rate_remaining, github_issue_error, github_issue_items, issue_state,
@@ -42,8 +43,8 @@
     {% if selected_tab == 'bookmarks' %}
       <form id="bookmark-filter-form" class="bookmark-toolbar" method="get" action="/me">
         <input type="hidden" name="tab" value="bookmarks">
-        <input class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="북마크 검색 (제목/본문/작성자)">
-        <select class="form-select" name="category_id">
+        <input class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="북마크 검색 (제목/본문/작성자)" aria-label="북마크 검색">
+        <select class="form-select" name="category_id" aria-label="카테고리">
           <option value="">전체 카테고리</option>
           {% for cat in categories %}
             {% set cat_count = bookmark_category_counts.get(cat.id, 0) %}
@@ -54,7 +55,7 @@
             {% endif %}
           {% endfor %}
         </select>
-        <select class="form-select" name="sort">
+        <select class="form-select" name="sort" aria-label="정렬">
           <option value="recent" {% if selected_sort == 'recent' %}selected{% endif %}>최신 저장순</option>
           <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>오래된 저장순</option>
           <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>인기순(조회/좋아요)</option>
@@ -72,13 +73,13 @@
             <article class="bookmark-card {% if not post.thumbnail %}no-thumb{% endif %}" data-post-id="{{ post.id }}">
               <div class="bookmark-card-inner">
                 {% if post.thumbnail %}
-                  <img src="{{ post.thumbnail }}" alt="thumbnail" class="bookmark-thumb" loading="lazy" decoding="async">
+                  <img src="{{ post.thumbnail }}" alt="" class="bookmark-thumb" loading="lazy" decoding="async">
                 {% endif %}
                 <div class="bookmark-body">
                   <h3 class="bookmark-title">
-                    <a href="/board/{{ post.id }}">{{ post.title|title_label }}</a>
+                    <a href="/board/{{ post.id }}">{{ post.display_title }}</a>
                   </h3>
-                  <div class="bookmark-preview">{{ post.preview or '미리보기 텍스트가 없습니다.' }}</div>
+                  {% if post.preview %}<div class="bookmark-preview">{{ post.preview }}</div>{% endif %}
                   <div class="meta-row bookmark-meta">
                     <span>{{ post.category.name if post.category else '미분류' }}</span>
                     <span>{{ post.created_at.strftime("%Y.%m.%d") }} 작성</span>
@@ -89,7 +90,7 @@
                   <div class="bookmark-actions">
                     <a href="/board/{{ post.id }}">게시글 열기</a>
                     <button type="button" class="btn-ghost btn-unbookmark js-unbookmark-btn" data-post-id="{{ post.id }}">
-                      <i class="bi bi-bookmark-dash"></i>북마크 해제
+                      <i class="bi bi-bookmark-dash" aria-hidden="true"></i>북마크 해제
                     </button>
                   </div>
                 </div>
@@ -102,21 +103,24 @@
           조건에 맞는 북마크 글이 없습니다.
         </div>
 
+        {# One page: nothing to turn, so no pager. #}
+        {% if total_pages > 1 %}
         <div class="pager-wrap">
           <div class="pager-info">페이지 {{ current_page }} / {{ total_pages }}</div>
           <div class="pager-links">
             {% if current_page > 1 %}
               <a href="{{ request.url.include_query_params(tab='bookmarks', page=current_page-1) }}">이전</a>
             {% else %}
-              <span>이전</span>
+              <span aria-disabled="true">이전</span>
             {% endif %}
             {% if current_page < total_pages %}
               <a href="{{ request.url.include_query_params(tab='bookmarks', page=current_page+1) }}">다음</a>
             {% else %}
-              <span>다음</span>
+              <span aria-disabled="true">다음</span>
             {% endif %}
           </div>
         </div>
+        {% endif %}
       </div>
     {% elif selected_tab == 'apis' %}
       <p class="me-note">내부 API 화이트리스트입니다. 실행 기능 없이, 호출 규약/권한/샘플 요청만 제공합니다.</p>

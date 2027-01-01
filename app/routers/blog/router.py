@@ -269,19 +269,6 @@ def clip_plain(plain: str, max_len: int) -> str:
     return plain if len(plain) <= max_len else plain[:max_len] + "..."
 
 
-def extract_key_sentence(text: str) -> str:
-    """Pick a representative sentence from a post body.
-
-    Args:
-        text: Markdown or HTML body.
-
-    Returns:
-        The first sentence of at least 24 characters in the plain text (first
-        3,000 characters), or the first 120 characters if there is none.
-    """
-    return first_key_sentence(markdown_to_plain(text or "", max_len=KEY_SENTENCE_SOURCE_CHARS))
-
-
 def first_key_sentence(plain: str) -> str:
     """Pick a representative sentence from plain text.
 
@@ -833,15 +820,8 @@ def my_page(
         if not post:
             continue
 
-        source = post.content_html or post.content or ""
-        preview = markdown_to_plain(source, max_len=180)
-        key_sentence = extract_key_sentence(source)
-
-        post.preview = key_sentence if len(preview) > 170 and key_sentence else preview
-        post.thumbnail = extract_first_image(source)
-        post.reading_minutes = estimate_reading_minutes(source)
+        _decorate_list_card(post)   # 제목·요약·썸네일은 다른 목록의 카드와 같은 규칙
         post.like_count = post.stats.likes if post.stats else 0
-        post.view_count = post.stats.views if post.stats else 0
         post.bookmark_saved_at = row.created_at
         bookmarked_posts.append(post)
 
