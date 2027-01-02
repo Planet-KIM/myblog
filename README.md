@@ -298,4 +298,5 @@ cd ..
 - `SECRET_KEY`, SMTP 비밀번호는 운영 환경에서 안전한 비밀 저장소 사용을 권장합니다.
 - 업로드 파일(`app/static/uploads`)은 백업 정책을 별도로 두는 것이 좋습니다.
 - DB 위치: Docker Compose 로 띄우면 운영 DB 는 프로젝트 폴더가 아니라 Docker 볼륨 `db_data`(컨테이너 안 `/data/app.db`)에 있습니다. 프로젝트 폴더의 `app.db` 는 쓰이지 않습니다. DB 를 쓰는 스크립트는 컨테이너 안에서 실행하세요: `docker compose exec web python scripts/<이름>.py`.
+- DB 백업: `db-backup` 서비스가 하루 한 번 `backups/app-<UTC 시각>.db` 스냅샷을 만들고 최근 14개를 남깁니다(`scripts/backup_db.py`). 복구 방법은 그 파일 머리말에 있습니다. `docker compose down -v` 와 Docker 데이터 초기화는 DB 볼륨도 지우므로, 그 전에 스냅샷이 있는지 확인하세요.
 - `app.db`(SQLite)는 단일 노드 개발/소규모 운영에는 편리하지만, 다중 인스턴스 운영 시 RDBMS 전환을 권장합니다.

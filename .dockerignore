@@ -18,6 +18,7 @@ frontend/node_modules/
 app.db*
 *.sqlite3
 backup/
+backups/
 *.bak
 *.bak-*
 # 맞춤법 모델 학습용 데이터·결과물(수 GB). 서비스는 쓰지 않고, 필요해도 런타임 마운트(.:/app)로 읽는다
