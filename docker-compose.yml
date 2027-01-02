@@ -46,6 +46,15 @@ services:
     command: ["gunicorn", "app.main:app", "-k", "uvicorn_worker.UvicornWorker", "-w", "2", "-b", "0.0.0.0:8000", "--timeout", "180", "--forwarded-allow-ips", "*"]
     expose:
       - "8000"
+    # DB 를 실제로 읽어 보는 상태 점검 (GET /healthz, app/routers/health.py).
+    # 3번 연속 실패하면 `docker compose ps` 에 unhealthy 로 나타난다. 표시만 하고 자동 재시작은
+    # 하지 않는다 (처리 중인 요청을 끊지 않기 위해). 재시작: docker compose restart web
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     volumes:
       - .:/app
       # 운영 DB 는 Docker 볼륨에 둔다 (Dropbox 동기화·macOS 파일 공유 밖)
