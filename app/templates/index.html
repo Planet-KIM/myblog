@@ -295,7 +295,7 @@
         <p class="meta-row"><span>블로거 {{ blogger_count }}명</span><span>글 {{ visible_post_total }}편</span></p>
         <div class="home-about-actions">
           <a href="{% if current_user %}/board/new{% else %}/auth/signup{% endif %}" class="btn btn-sm btn-primary">
-            {% if current_user %}글쓰기{% else %}내 블로그 시작{% endif %}
+            {% if current_user %}글쓰기{% else %}내 블로그 시작하기{% endif %}
           </a>
           <a href="/explore" class="btn btn-sm btn-outline-secondary">블로그 둘러보기</a>
         </div>
