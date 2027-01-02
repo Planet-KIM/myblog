@@ -1,0 +1,29 @@
+{#
+  _post_toc.html: the table of contents box above a Markdown post, drawn by the
+  server so it is on the page from the first paint. The markup is the one
+  static/js/reading_enhancements.js builds (buildToc); that script replaces this
+  box with its own, which follows the scroll and fixes the links' targets.
+  data-server-toc marks the box for it.
+  Included once by board_detail_writer.html, right before the article.
+  Context: toc (list of services/post_toc.TocEntry; nothing is drawn when empty).
+  Assets: static/css/reading_enhancements.css (.post-toc), static/css/bilingual.css
+  (.bi-pair in a bilingual heading's label).
+#}
+{% if toc %}
+<nav class="post-toc" aria-label="목차" data-server-toc>
+  <div class="post-toc-panel">
+    <div class="post-toc-title">목차</div>
+    <ul>
+      {%- for entry in toc %}
+      <li{% if entry.level == 3 %} class="lvl-3"{% endif %}><a href="#{{ entry.anchor }}">
+        {%- if entry.text_en is not none -%}
+        <span class="bi-pair"><span class="bi-ko" lang="ko">{{ entry.text }}</span><span class="bi-en" lang="en">{{ entry.text_en }}</span></span>
+        {%- else -%}
+        {{ entry.text }}
+        {%- endif -%}
+      </a></li>
+      {%- endfor %}
+    </ul>
+  </div>
+</nav>
+{% endif %}

@@ -6,7 +6,8 @@
   Context: post, current_user, stats, prev_post, next_post, comments,
   author_other_posts, related_posts, backlinks (posts linking here, _backlinks.html),
   series_label, series_slug, show_header_title (False: the author turned the
-  title off; the h1 stays for screen readers) (+ SEO meta).
+  title off; the h1 stays for screen readers), toc (the headings for the table
+  of contents, services/post_toc.py; drawn by _post_toc.html) (+ SEO meta).
   Assets: static/css/board_detail_writer.css, static/js/board_detail.js (shared
           with the magazine page), static/js/board_detail_writer.js,
           static/css/bilingual.css + static/js/bilingual.js ({{ko||en}} text and the
@@ -30,6 +31,9 @@
 <link rel="stylesheet" href="{{ url_for('static', path='css/board_detail_writer.css') }}?v={{ asset_ver('css/board_detail_writer.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/bilingual.css') }}?v={{ asset_ver('css/bilingual.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post-link.css') }}?v={{ asset_ver('css/post-link.css') }}">
+{# 목차 상자(_post_toc.html)가 본문보다 먼저 나오므로 그 스타일도 머리에서 불러온다
+   (_reading_enhancements.html 의 링크는 본문 뒤에 있어 첫 화면에 늦는다) #}
+<link rel="stylesheet" href="{{ url_for('static', path='css/reading_enhancements.css') }}?v={{ asset_ver('css/reading_enhancements.css') }}">
 {# 본문 바로 뒤에서 실행되는 두 스크립트를 미리 받는다. 늦게 도착하면 본문이 먼저 그려진 뒤
    목차 상자가 그 위에 끼어들어 본문을 밀어낸다 (폰 폭에서 화면 한 장 넘게).
    주소는 아래 script 태그의 것과 글자까지 같아야 한 번만 받는다 #}
@@ -76,8 +80,10 @@
   </header>
 
   <!-- Article content. .article-body is what the table-of-contents rail is placed against
-       (reading_enhancements.js puts the table of contents in it, before the article). -->
+       (the table of contents sits in it, before the article: _post_toc.html draws it,
+       reading_enhancements.js swaps in its own). -->
   <div class="article-body">
+    {% include "_post_toc.html" %}
     <article class="article-content markdown-content" data-bilingual-root data-reading-article>
       {{ post.content_html_safe | safe }}
     </article>

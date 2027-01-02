@@ -52,6 +52,7 @@ from app.services.bilingual import has_pairs, pick_language
 from app.services.image_size import add_image_sizes, block_image_sizes
 from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, markdown_to_plain, strip_tags
 from app.services.post_media import extract_first_image
+from app.services.post_toc import table_of_contents
 from app.services.post_type import detect_post_type, post_type_label
 from app.services.reading_time import estimate_reading_minutes
 from app.services.home_sections import UNTITLED_LABEL, header_shows_title, label_card, title_label
@@ -1684,6 +1685,11 @@ def board_detail(
         blocks_raw = refresh_card_blocks(blocks_raw, cards.__getitem__)
     # 이미지 자리: 올린 이미지에 크기를 적어 두어 불러오기 전에도 칸이 잡히게 한다 (저장값은 그대로)
     post.content_html_safe = add_image_sizes(html_safe)
+    # 목차: Markdown 글만 서버가 미리 그린다 (매거진은 뷰어가 쪽 목록을 따로 만든다).
+    # 목차에 실리는 제목에는 링크가 가리킬 id 를 붙인다
+    toc = []
+    if post.editor_type != "tiptap":
+        post.content_html_safe, toc = table_of_contents(post.content_html_safe)
     # 참고문헌: 본문의 [@키] 를 인용 순서대로 번호 매기고 참고문헌 블록을 채운다 (정제 전에)
     post.content_blocks_safe = sanitize_content_blocks(number_citation_blocks(blocks_raw))
     # 뷰어가 그릴 수 없는 레이아웃(초기 TipTap 문서 등)이면 HTML 본문을 보여 준다
@@ -1763,6 +1769,7 @@ def board_detail(
             "post": post,
             "title_en": title_en,
             "image_sizes": block_image_sizes(post.content_blocks_safe),
+            "toc": toc,
             "show_header_title": show_header_title,
             "reading_minutes": reading_minutes,
             "reading_minutes_en": reading_minutes_en,

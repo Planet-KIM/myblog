@@ -3,6 +3,9 @@
  * progressive enhancement: the body still shows if this fails.
  *   - Table of contents built from the h2/h3 headings of .article-content
  *     (Markdown posts only, when there are at least 3), inserted before it.
+ *     The server draws the same box in the page (_post_toc.html, marked
+ *     data-server-toc) so the article does not move when this runs late; the
+ *     box built here takes its place.
  *     Bilingual headings (already split by bilingual.js) keep both languages,
  *     so the language switch changes the table of contents too.
  *     On wide screens the stylesheet turns it into a rail beside the article
@@ -398,6 +401,16 @@
   }
 
   /**
+   * The table of contents the server drew in the page, if it is still there.
+   *
+   * @param {Element} host - The article's parent (.article-body).
+   * @returns {Element|null} The nav.post-toc[data-server-toc], or null.
+   */
+  function servedToc(host) {
+    return host.querySelector(':scope > nav.post-toc[data-server-toc]');
+  }
+
+  /**
    * Add the table of contents (box/rail) and the strip to the article and
    * keep both in step with the scroll position.
    *
@@ -413,7 +426,9 @@
     var stripViews = sections.map(function (section) { return section.views[1]; });
     var reading = -1;
 
-    host.insertBefore(box.toc, body);
+    var served = servedToc(host);
+    if (served) served.replaceWith(box.toc);
+    else host.insertBefore(box.toc, body);
     host.insertBefore(strip.strip, box.toc);
     placeStrip(strip.strip, host);
     var drawer = wireStrip(strip, function () {
@@ -445,7 +460,13 @@
   if (article) {
     var heads = article.querySelectorAll('h2, h3');
     var sections = heads.length >= 3 ? collectSections(heads) : [];
-    if (sections.length) addTableOfContents(article, sections);
+    if (sections.length) {
+      addTableOfContents(article, sections);
+    } else {
+      // 서버는 목차를 그렸는데 여기서는 만들 제목이 없다: 남은 상자를 치운다
+      var leftover = servedToc(article.parentNode);
+      if (leftover) leftover.remove();
+    }
   }
 
   // ── 코드블록: 언어 라벨 + 복사 버튼 헤더 ──
