@@ -30,6 +30,11 @@
 <link rel="stylesheet" href="{{ url_for('static', path='css/board_detail_writer.css') }}?v={{ asset_ver('css/board_detail_writer.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/bilingual.css') }}?v={{ asset_ver('css/bilingual.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', path='css/post-link.css') }}?v={{ asset_ver('css/post-link.css') }}">
+{# 본문 바로 뒤에서 실행되는 두 스크립트를 미리 받는다. 늦게 도착하면 본문이 먼저 그려진 뒤
+   목차 상자가 그 위에 끼어들어 본문을 밀어낸다 (폰 폭에서 화면 한 장 넘게).
+   주소는 아래 script 태그의 것과 글자까지 같아야 한 번만 받는다 #}
+<link rel="preload" as="script" fetchpriority="high" href="{{ url_for('static', path='js/bilingual.js') }}?v={{ asset_ver('js/bilingual.js') }}">
+<link rel="preload" as="script" fetchpriority="high" href="{{ url_for('static', path='js/reading_enhancements.js') }}?v={{ asset_ver('js/reading_enhancements.js') }}">
 {% endblock %}
 
 {% block content %}
