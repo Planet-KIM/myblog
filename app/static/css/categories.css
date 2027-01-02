@@ -216,10 +216,25 @@
   height: 20px;
   flex-shrink: 0;
   transition: color var(--transition-fast);
+  position: relative;
+}
+
+/* The arrow stays small so rows stay dense; an invisible ::after makes the area
+   that takes a click as tall as the row and as wide as the gaps to its neighbours
+   allow (the drag handle on the left must stay free). */
+.tree-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -11px -5px -11px -4px;
 }
 
 .tree-toggle:hover { color: var(--text-primary); }
 .tree-toggle.disabled { opacity: 0.3; cursor: default; }
+
+/* Touch: the button itself is finger-sized (mobile.css), so no extension. */
+@media (pointer: coarse) {
+  .tree-toggle::after { content: none; }
+}
 
 /* ── Label ──────────────────────────────────── */
 .cat-label {
