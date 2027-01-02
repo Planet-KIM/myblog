@@ -14,6 +14,10 @@ Usage:
     # Docker (stack running / not running):
     docker compose exec web python3 scripts/prune_uploads.py --apply
     docker compose run --rm --no-deps -e RUN_MIGRATIONS=0 web python3 scripts/prune_uploads.py --apply
+
+With Docker Compose the live database is visible only inside the containers, so
+use the Docker form. Run elsewhere, the script stops if the configured database
+file does not exist (see ``_db_target.py``).
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ sys.path.insert(0, os.getcwd())
 
 from app.database import SessionLocal  # noqa: E402
 from app import models  # noqa: E402
+from _db_target import require_database  # noqa: E402
 from app.routers.upload.router import delete_uploads, find_unused_uploads  # noqa: E402
 
 
@@ -39,6 +44,7 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="delete instead of listing")
     args = parser.parse_args()
 
+    require_database()
     db = SessionLocal()
     try:
         posts = db.query(models.BoardPost).execution_options(include_hidden=True).all()

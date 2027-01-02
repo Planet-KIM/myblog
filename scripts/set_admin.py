@@ -11,6 +11,10 @@ Usage:
     # Docker (stack running / not running):
     docker compose exec web python3 scripts/set_admin.py me@example.com
     docker compose run --rm --no-deps -e RUN_MIGRATIONS=0 web python3 scripts/set_admin.py me@example.com
+
+With Docker Compose the live database is visible only inside the containers, so
+use the Docker form. Run elsewhere, the script stops if the configured database
+file does not exist (see ``_db_target.py``).
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ sys.path.insert(0, os.getcwd())
 
 from app.database import SessionLocal  # noqa: E402
 from app import models  # noqa: E402
+from _db_target import require_database  # noqa: E402
 
 
 def list_admins(db) -> list[str]:
@@ -71,6 +76,7 @@ def main() -> int:
     if not args.list and not args.email:
         parser.error("an email or --list is required")
 
+    require_database()
     db = SessionLocal()
     try:
         if args.list:

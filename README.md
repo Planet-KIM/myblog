@@ -18,7 +18,7 @@ Nginx + Gunicorn + Celery + Redis 조합으로 운영 가능한 구조를 갖추
   - `/auth/signup`
   - `/auth/login`
   - `/auth/logout`
-- 관리자 페이지: `/admin/` (권한 부여는 서버에서 `python3 scripts/set_admin.py <가입한 이메일>`)
+- 관리자 페이지: `/admin/` (권한 부여는 서버에서 `docker compose exec web python3 scripts/set_admin.py <가입한 이메일>`)
 - API:
   - 좋아요/북마크/팔로우
   - 태그 추천/인기 태그
@@ -293,11 +293,11 @@ cd ..
 ### 13.2 기타
 
 - 패키지 취약점 점검: `python3 scripts/check_vulns.py` — `constraints.txt` 의 버전을 공개 취약점 DB(OSV)에 조회합니다. 가끔(예: 한 달에 한 번) 돌리세요. 찾으면 종료 코드 1.
-- 뉴스레터 구독 재확인: `python3 scripts/reconfirm_subscribers.py [--apply]` — 메일 없이(화면 링크로) 확정된 구독을 '확인 대기'로 되돌리고 확인 토큰을 지웁니다. 기본은 미리보기, DB 백업 뒤 `--apply`.
+- 뉴스레터 구독 재확인: `docker compose exec web python3 scripts/reconfirm_subscribers.py [--apply]` — 메일 없이(화면 링크로) 확정된 구독을 '확인 대기'로 되돌리고 확인 토큰을 지웁니다. 기본은 미리보기, DB 백업 뒤 `--apply`.
 - `.env`는 절대 커밋하지 마세요.
 - `SECRET_KEY`, SMTP 비밀번호는 운영 환경에서 안전한 비밀 저장소 사용을 권장합니다.
 - 업로드 파일(`app/static/uploads`)은 백업 정책을 별도로 두는 것이 좋습니다.
-- DB 위치: Docker Compose 로 띄우면 운영 DB 는 프로젝트 폴더가 아니라 Docker 볼륨 `db_data`(컨테이너 안 `/data/app.db`)에 있습니다. 프로젝트 폴더의 `app.db` 는 쓰이지 않습니다. DB 를 쓰는 스크립트는 컨테이너 안에서 실행하세요: `docker compose exec web python scripts/<이름>.py`.
+- DB 위치: Docker Compose 로 띄우면 운영 DB 는 프로젝트 폴더가 아니라 Docker 볼륨 `db_data`(컨테이너 안 `/data/app.db`)에 있습니다. 프로젝트 폴더에는 `app.db` 가 없습니다(옮기기 전 파일과 수동 백업은 `backups/manual/` 에 있습니다). DB 를 쓰는 스크립트는 컨테이너 안에서 실행하세요: `docker compose exec web python3 scripts/<이름>.py`. 밖에서 실행하면 DB 파일이 없다고 알리고 멈춥니다.
 - DB 백업: `db-backup` 서비스가 하루 한 번 `backups/app-<UTC 시각>.db` 스냅샷을 만들고 최근 14개를 남깁니다(`scripts/backup_db.py`). 복구 방법은 그 파일 머리말에 있습니다. `docker compose down -v` 와 Docker 데이터 초기화는 DB 볼륨도 지우므로, 그 전에 스냅샷이 있는지 확인하세요.
 - 상태 확인: `GET /healthz` 가 DB 를 한 번 읽어 보고 `200 {"status":"ok"}` 또는 `503` 을 돌려줍니다. `web` 컨테이너의 상태 점검이 30초마다 이 주소를 부르며, 3번 연속 실패하면 `docker compose ps` 에 `unhealthy` 로 나타납니다. 자동 재시작은 하지 않습니다: `docker compose restart web`.
 - `app.db`(SQLite)는 단일 노드 개발/소규모 운영에는 편리하지만, 다중 인스턴스 운영 시 RDBMS 전환을 권장합니다.

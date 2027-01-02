@@ -11,6 +11,10 @@ Usage:
     # Docker (stack running / not running):
     docker compose exec web python3 scripts/set_spellcheck.py writer@example.com 1
     docker compose run --rm --no-deps -e RUN_MIGRATIONS=0 web python3 scripts/set_spellcheck.py writer@example.com 1
+
+With Docker Compose the live database is visible only inside the containers, so
+use the Docker form. Run elsewhere, the script stops if the configured database
+file does not exist (see ``_db_target.py``).
 """
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ sys.path.insert(0, os.getcwd())
 
 from app.database import SessionLocal  # noqa: E402
 from app import models  # noqa: E402
+from _db_target import require_database  # noqa: E402
 from app.services.spellcheck_access import LEVEL_LABELS, effective_level  # noqa: E402
 
 
@@ -74,6 +79,7 @@ def main() -> int:
     if not args.list and (args.email is None or args.level is None):
         parser.error("an email and a level, or --list, are required")
 
+    require_database()
     db = SessionLocal()
     try:
         if args.list:

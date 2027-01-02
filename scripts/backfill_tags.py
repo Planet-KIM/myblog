@@ -12,6 +12,9 @@
     python3 scripts/backfill_tags.py --apply    # 실제 반영
     # Docker:
     docker compose exec web python3 scripts/backfill_tags.py --apply
+
+Docker Compose 에서는 운영 DB 가 컨테이너 안에서만 보이므로 Docker 형식으로 실행한다.
+설정된 DB 파일이 없으면 스크립트가 멈춘다 (``_db_target.py`` 참고).
 """
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ sys.path.insert(0, os.getcwd())
 
 from app.database import SessionLocal  # noqa: E402
 from app import models  # noqa: E402
+from _db_target import require_database  # noqa: E402
 from app.routers.api import MAX_TAG_LENGTH, process_post_tags  # noqa: E402
 
 GENERIC_CATEGORIES = {"normal", "일반", "기타", "etc", "uncategorized", "미분류", "default"}
@@ -76,6 +80,7 @@ def main() -> int:
         The process exit code, always 0.
     """
     apply = "--apply" in sys.argv[1:]
+    require_database()
     db = SessionLocal()
     posts = (
         db.query(models.BoardPost)

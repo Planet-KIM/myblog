@@ -19,6 +19,10 @@ Usage:
     python3 scripts/reconfirm_subscribers.py --apply    # change it
     # Docker (stack running):
     docker compose exec web python3 scripts/reconfirm_subscribers.py --apply
+
+With Docker Compose the live database is visible only inside the containers, so
+use the Docker form. Run elsewhere, the script stops if the configured database
+file does not exist (see ``_db_target.py``).
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ sys.path.insert(0, os.getcwd())
 
 from app.database import SessionLocal  # noqa: E402
 from app import models  # noqa: E402
+from _db_target import require_database  # noqa: E402
 
 
 def mask_email(email: str) -> str:
@@ -73,6 +78,7 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="write the changes (default: dry run)")
     args = parser.parse_args()
 
+    require_database()
     db = SessionLocal()
     try:
         confirmed, tokens = reset_subscriptions(db, args.apply)
