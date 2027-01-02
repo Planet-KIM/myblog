@@ -6,7 +6,8 @@
  * switches to the reading mode; photos keep their overlay text and the text
  * blocks laid on them, also in the reading mode; its images get the width and height
  * the server sends as imageSizes in #board-detail-data, so they hold their space
- * before they load), the name prompt of the "save as layout
+ * before they load, and the smaller copies the server lists as imageSources
+ * become their srcset, with sizes set from the width each is drawn at), the name prompt of the "save as layout
  * template" form, and hiding a duplicated title in HTML-bodied posts. The
  * viewer lists its pages by their headings ("목차"), announces its page (`magazine:page`) and turns to one on request
  * (`magazine:goto`) so reading_position.js can remember where a reader was. The
@@ -41,9 +42,13 @@
 
     // 올린 이미지의 크기 {src: [너비, 높이]} — 서버가 #board-detail-data 에 넣어 준다.
     // 읽기 모드의 <img> 에 적어 두면 이미지를 받기 전에도 칸이 잡혀 아래 글이 밀리지 않는다
-    let imageSizes = {};
+    // 작은 판 목록 {src: srcset} 도 같이 온다 (services/image_variants.py): 그려지는 폭은
+    // 여기서만 알 수 있으므로 sizes 는 배치가 끝난 뒤 setPhotoSizes / setReaderImageSizes 가 적는다
+    let imageSizes = {}, imageSources = {};
     try {
-      imageSizes = JSON.parse(document.getElementById('board-detail-data').textContent).imageSizes || {};
+      const detail = JSON.parse(document.getElementById('board-detail-data').textContent);
+      imageSizes = detail.imageSizes || {};
+      imageSources = detail.imageSources || {};
     } catch { /* 크기 정보가 없으면 전처럼 그린다 */ }
 
     /**
@@ -59,7 +64,49 @@
     }
 
     /**
+     * The srcset attribute of an image, when the server offers smaller copies of it.
+     *
+     * @param {string} src - The image block's address.
+     * @returns {string} ` srcset="…"`, or an empty string.
+     */
+    function sourceAttrs(src) {
+      const set = imageSources[src];
+      return typeof set === 'string' && set ? ` srcset="${escapeAttr(set)}"` : '';
+    }
+
+    /**
+     * How wide a photo is drawn in its block, in canvas px. The block is filled
+     * by cropping (object-fit: cover), so a photo wider in shape than its block
+     * is drawn wider than the block.
+     *
+     * @param {Object} b - Image block (w and h in canvas px).
+     * @returns {number} The drawn width; the block's width when the photo's size is unknown.
+     */
+    function coverWidth(b) {
+      const w = num(b.w, 0), h = num(b.h, 0), size = imageSizes[b.src];
+      if (!Array.isArray(size) || !(size[0] > 0) || !(size[1] > 0)) return w;
+      return Math.max(w, h * size[0] / size[1]);
+    }
+
+    /**
+     * Tell the browser how wide the photos of a scaled canvas are drawn, so it
+     * takes the matching copy from their srcset.
+     *
+     * @param {Element} scope - A slide or a reader figure.
+     * @param {number} scale - The scale its canvas is drawn at.
+     * @returns {void}
+     */
+    function setPhotoSizes(scope, scale) {
+      scope.querySelectorAll('img.mag-block-img[data-cover-w]').forEach(img => {
+        const px = Math.ceil((+img.dataset.coverW || 0) * scale);
+        if (px > 0) img.sizes = px + 'px';
+      });
+    }
+
+    /**
      * Markup of one block, positioned in percent of its parent canvas.
+     * A photo starts as loading="lazy" so nothing is fetched before its drawn
+     * width is known; scaleSlides() switches the pages' photos to eager.
      *
      * @param {Object} b - Block from content_blocks.
      * @param {number} x - Left edge, % of the canvas width.
@@ -76,7 +123,7 @@
       const s = `--mag-x:${x.toFixed(3)}%;--mag-y:${y.toFixed(3)}%;--mag-w:${w.toFixed(3)}%;--mag-h:${h.toFixed(3)}%;${border}`;
       if (b.type === 'image' && b.src) {
         const ox = num(b.imgOffsetX, 50).toFixed(1), oy = num(b.imgOffsetY, 50).toFixed(1);
-        return `<div class="${cls}" style="${s}"><img class="mag-block-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}" style="--mag-ox:${ox}%;--mag-oy:${oy}%;">${overlayHTML(b)}</div>`;
+        return `<div class="${cls}" style="${s}"><img class="mag-block-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}"${sourceAttrs(b.src)} data-cover-w="${coverWidth(b).toFixed(1)}" loading="lazy" style="--mag-ox:${ox}%;--mag-oy:${oy}%;">${overlayHTML(b)}</div>`;
       }
       if (b.type === 'spacer') return `<div class="${cls}" style="${s}"></div>`;
       return `<div class="${cls}${b.dropCap ? ' mag-dropcap' : ''}" style="${s}">${htmlField(b.content)}</div>`;
@@ -190,7 +237,7 @@
           if (b.type === 'image' && b.src && (b.overlay || riders.has(b))) {
             html += overlayFigureHTML(b, riders.get(b) || []);
           } else if (b.type === 'image' && b.src) {
-            html += `<figure class="reader-block"><img class="reader-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}"${sizeAttrs(b.src)} loading="lazy"></figure>`;
+            html += `<figure class="reader-block"><img class="reader-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}"${sourceAttrs(b.src)}${sizeAttrs(b.src)} loading="lazy"></figure>`;
           } else if (b.type === 'spacer') {
             html += '<div class="reader-spacer"></div>';
           } else if (b.type === 'postcard' && b.content) {
@@ -551,6 +598,7 @@
       syncOptionToggles();
       scaleSlides();
       scaleReaderOverlays();
+      setReaderImageSizes();
     }
 
     /**
@@ -597,6 +645,7 @@
       if (!w) return;
       const probe = root.classList.contains('spread-on') && viewEls[current]?.querySelector('.page-slide');
       const slotW = (probe && probe.clientWidth) || w;
+      const paged = !root.classList.contains('reader-on');
       slides.forEach(slide => {
         const fit = slide.querySelector('.mag-fit');
         if (!fit) return;
@@ -609,8 +658,25 @@
           canvas.style.left = Math.max(0, (slotW - cw * scale) / 2) + 'px';   // 칸보다 좁은 캔버스는 가운데 정렬
         }
         fit.style.height = (ch * scale) + 'px'; // conventions: allow (scaled canvas height)
+        // 사진: 그려지는 폭을 알렸으니, 매거진 모드에서는 넘기기 전에 미리 받아 둔다 (읽기 모드에서는 받지 않는다)
+        setPhotoSizes(slide, scale);
+        if (paged) slide.querySelectorAll('img.mag-block-img').forEach(img => { img.loading = 'eager'; });
       });
     }
+    /**
+     * Tell the browser how wide the reading mode's photos are drawn (the
+     * reading column), so it takes the matching copy from their srcset.
+     * Does nothing while the reading mode is hidden.
+     *
+     * @returns {void}
+     */
+    function setReaderImageSizes() {
+      const column = reader.querySelector('.mag-reader-inner');
+      const width = column ? column.clientWidth : 0;
+      if (!width) return;
+      reader.querySelectorAll('img.reader-img').forEach(img => { img.sizes = width + 'px'; });
+    }
+
     /**
      * Scale each reader photo figure (photo + the text on it) from its page
      * size to the reading column's width and size the figure to match. The
@@ -628,6 +694,7 @@
         const s = fw / w;
         fig.querySelector('.reader-overlay-canvas').style.transform = `scale(${s})`; // conventions: allow (scale measured from the column width)
         fig.style.height = (h * s) + 'px'; // conventions: allow (scaled figure height)
+        setPhotoSizes(fig, s);
         fig.style.setProperty('--overlay-boost', String(Math.max(1, READER_OVERLAY_MIN_SCALE / s))); // conventions: allow (CSS variable)
       });
     }
