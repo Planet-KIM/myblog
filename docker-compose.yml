@@ -48,11 +48,14 @@ services:
       - "8000"
     volumes:
       - .:/app
+      # 운영 DB 는 Docker 볼륨에 둔다 (Dropbox 동기화·macOS 파일 공유 밖)
+      - db_data:/data
     env_file:
       - .env
     environment:
       # 시작 시 alembic upgrade head 자동 실행 (이 서비스에서만)
       RUN_MIGRATIONS: "1"
+      DATABASE_URL: sqlite:////data/app.db
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
       REDIS_URL: redis://redis:6379/2
@@ -74,9 +77,12 @@ services:
       - .:/app
       # 맞춤법 모델 캐시: 컨테이너를 다시 만들어도 모델(수 GB)을 다시 받지 않도록
       - hf_cache:/root/.cache/huggingface
+      # web 과 같은 운영 DB
+      - db_data:/data
     env_file:
       - .env
     environment:
+      DATABASE_URL: sqlite:////data/app.db
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
       REDIS_URL: redis://redis:6379/2
@@ -98,3 +104,5 @@ volumes:
   editor_node_modules:
   # Hugging Face 모델 캐시 (celery-worker)
   hf_cache:
+  # 운영 DB (SQLite). 주의: `docker compose down -v` 나 Docker 데이터 초기화는 이 볼륨도 지운다.
+  db_data:

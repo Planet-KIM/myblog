@@ -91,7 +91,7 @@ cp .env.example .env
 - `SECRET_KEY` (필수, 없으면 앱 기동 실패)
 
 자주 쓰는 항목:
-- `DATABASE_URL` (기본: `sqlite:///./app.db`)
+- `DATABASE_URL` (기본: `sqlite:///./app.db`. Docker Compose 에서는 `sqlite:////data/app.db` 로 고정됩니다 — 13.2 참고)
 - `CELERY_BROKER_URL` (로컬 기본: `redis://localhost:6379/0`)
 - `CELERY_RESULT_BACKEND` (로컬 기본: `redis://localhost:6379/1`)
 - `REDIS_URL` (로컬 기본: `redis://localhost:6379/2`)
@@ -297,4 +297,5 @@ cd ..
 - `.env`는 절대 커밋하지 마세요.
 - `SECRET_KEY`, SMTP 비밀번호는 운영 환경에서 안전한 비밀 저장소 사용을 권장합니다.
 - 업로드 파일(`app/static/uploads`)은 백업 정책을 별도로 두는 것이 좋습니다.
+- DB 위치: Docker Compose 로 띄우면 운영 DB 는 프로젝트 폴더가 아니라 Docker 볼륨 `db_data`(컨테이너 안 `/data/app.db`)에 있습니다. 프로젝트 폴더의 `app.db` 는 쓰이지 않습니다. DB 를 쓰는 스크립트는 컨테이너 안에서 실행하세요: `docker compose exec web python scripts/<이름>.py`.
 - `app.db`(SQLite)는 단일 노드 개발/소규모 운영에는 편리하지만, 다중 인스턴스 운영 시 RDBMS 전환을 권장합니다.
