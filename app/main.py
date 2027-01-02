@@ -18,7 +18,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .routers import blog, board, admin, auth, upload, api, spellcheck, health
+from .routers import blog, board, admin, auth, upload, api, spellcheck, health, media
 from .services import csp
 from .services.csrf import is_cross_site
 from .services.session_user import load_session_user
@@ -295,3 +295,4 @@ app.include_router(upload.router)
 app.include_router(api.router)
 app.include_router(spellcheck.router)
 app.include_router(health.router)
+app.include_router(media.router)

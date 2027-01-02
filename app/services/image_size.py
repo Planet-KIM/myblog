@@ -29,11 +29,11 @@ _EXIF_ORIENTATION = 0x0112
 # Quoted values are skipped whole, so a ">" inside an alt text does not end the tag.
 # The tag is searched for within a bounded stretch after "<img", so a body full of
 # unclosed tags or quotes cannot make the scan quadratic.
-_IMG_TAG = re.compile(r"""<img\b(?:[^<>"']|"[^"<]{0,4000}"|'[^'<]{0,4000}'){0,400}>""", re.IGNORECASE)
+IMG_TAG = re.compile(r"""<img\b(?:[^<>"']|"[^"<]{0,4000}"|'[^'<]{0,4000}'){0,400}>""", re.IGNORECASE)
 _ATTRIBUTE = re.compile(r"""\s([a-zA-Z][\w:-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
 
 
-def _upload_file(src: str) -> Path | None:
+def upload_file(src: str) -> Path | None:
     """Return the file an upload URL points at, or None if it is not an upload.
 
     Args:
@@ -63,7 +63,7 @@ def upload_image_size(src: str) -> tuple[int, int] | None:
         applied), or None if ``src`` is not an upload or cannot be read as an
         image.
     """
-    target = _upload_file(src)
+    target = upload_file(src)
     if target is None or not target.is_file():
         return None
     try:
@@ -77,9 +77,23 @@ def upload_image_size(src: str) -> tuple[int, int] | None:
     return (height, width) if sideways else (width, height)
 
 
-def _attributes(tag: str) -> dict[str, str]:
+def tag_attributes(tag: str) -> dict[str, str]:
     """Return an ``<img>`` tag's attributes, names lower-cased, quotes removed."""
     return {name.lower(): value.strip("\"'") for name, value in _ATTRIBUTE.findall(tag)}
+
+
+def append_attributes(tag: str, added: str) -> str:
+    """Return an ``<img>`` tag with more attributes written before its closing bracket.
+
+    Args:
+        tag: The whole tag, ending in ``>`` or ``/>``.
+        added: The attributes to add, each with a leading space.
+
+    Returns:
+        The tag with ``added`` as its last attributes.
+    """
+    end = len(tag) - (2 if tag.endswith("/>") else 1)
+    return tag[:end].rstrip() + added + tag[end:]
 
 
 def _sized_tag(match: re.Match) -> str:
@@ -90,7 +104,7 @@ def _sized_tag(match: re.Match) -> str:
     is added; with neither, the picture's own size.
     """
     tag = match.group(0)
-    attrs = _attributes(tag)
+    attrs = tag_attributes(tag)
     if "height" in attrs or "style" in attrs or "src" not in attrs:
         return tag
     size = upload_image_size(attrs["src"])
@@ -103,8 +117,7 @@ def _sized_tag(match: re.Match) -> str:
         added = f' height="{round(int(attrs["width"]) * height / width)}"'
     else:
         added = f' width="{width}" height="{height}"'
-    end = len(tag) - (2 if tag.endswith("/>") else 1)
-    return tag[:end].rstrip() + added + tag[end:]
+    return append_attributes(tag, added)
 
 
 def add_image_sizes(html: str | None) -> str | None:
@@ -119,7 +132,7 @@ def add_image_sizes(html: str | None) -> str | None:
     """
     if not html or "<img" not in html.lower():
         return html
-    return _IMG_TAG.sub(_sized_tag, html)
+    return IMG_TAG.sub(_sized_tag, html)
 
 
 def block_image_sizes(raw_blocks: str | None) -> dict[str, list[int]]:
