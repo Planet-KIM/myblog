@@ -71,7 +71,8 @@
       {% endif %}
     </div>
     <div class="article-tools">
-      <div class="bilingual-switch" data-bilingual-switch hidden></div>
+      {# 이중 언어 글이면 버튼이 들어올 자리를 미리 잡는다 (bilingual.css); reading_minutes_en 은 그런 글에만 있다 #}
+      <div class="bilingual-switch" data-bilingual-switch{% if reading_minutes_en is none %} hidden{% endif %}></div>
       {% include "_reading_size.html" %}
     </div>
   </header>

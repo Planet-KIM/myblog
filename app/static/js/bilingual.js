@@ -12,7 +12,9 @@
  * choices are set as data-content-lang and data-both-style on <html>
  * (static/css/bilingual.css shows the matching layout), remembered in this
  * browser, and the language is announced as a "bilingual:change" event; a
- * "bilingual:set" event with {lang} changes it.
+ * "bilingual:set" event with {lang} changes it. For a bilingual post the server
+ * leaves the box visible and empty so its row is already there
+ * (bilingual.css); if no pair is found after all, the box is hidden again.
  * The server reduces pairs to Korean everywhere else (app/services/bilingual.py).
  *
  * Load it WITHOUT defer after the post body (and after the magazine viewer has
@@ -318,7 +320,11 @@
   let total = 0;
   const roots = document.querySelectorAll('[data-bilingual-root]');
   roots.forEach(root => { total += splitPairs(root); });
-  if (!total && !document.querySelector('.bi-pair')) return;   // not a bilingual post
+  if (!total && !document.querySelector('.bi-pair')) {   // not a bilingual post
+    const reserved = document.querySelector('[data-bilingual-switch]');
+    if (reserved) reserved.hidden = true;
+    return;
+  }
   roots.forEach(addFoldToggles);
 
   const box = document.querySelector('[data-bilingual-switch]');

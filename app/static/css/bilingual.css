@@ -96,6 +96,13 @@
 /* The groups themselves are theme.css's .segmented-control (built by bilingual.js),
    the same component as the text-size buttons beside them. */
 
+/* 버튼이 만들어지기 전: 이중 언어 글은 서버가 이 상자를 보이게 두므로 묶음 한 줄의
+   높이를 미리 잡아 본문이 내려가지 않게 한다 (터치에서는 항목이 --tap-min 으로 커진다) */
+.bilingual-switch:empty { min-height: var(--control-h); }
+@media (pointer: coarse) {
+  .bilingual-switch:empty { min-height: calc(var(--tap-min) + 8px); }
+}
+
 @media print {
   .bi-fold, .bilingual-switch { display: none !important; }
 }
