@@ -47,6 +47,7 @@ from app.services.home_sections import (
 from app.services.category_counts import collect_descendant_category_ids
 from app.services.recommendations import get_recommended_blogs
 from app.services.static_assets import asset_version
+from app.services.image_variants import responsive_attrs
 from app.services.cv_posts import tagged_public_posts
 from app.cv_content import (
     cv_posts,
@@ -104,6 +105,7 @@ def render_markdown_fields(cv):
 
 templates = Jinja2Templates(directory="app/templates")
 templates.env.globals["asset_ver"] = asset_version
+templates.env.globals["responsive_attrs"] = responsive_attrs
 templates.env.filters["title_label"] = title_label
 
 router = APIRouter(tags=["blog"])

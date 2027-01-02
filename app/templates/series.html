@@ -4,6 +4,8 @@
   Context: label, total, cover_image, author, posts.
   Assets: static/css/series.css; broken cover/thumbnail images are hidden by
           data-img-fallback (static/js/image-fallback.js, loaded by base.html).
+  Uploaded images are offered as smaller copies (responsive_attrs,
+  services/image_variants.py); the sizes values are the widths series.css draws them at.
 #}
 {% extends "base.html" %}
 {% from "_empty_state.html" import empty_state %}
@@ -17,7 +19,7 @@
 <div class="page-content series-wrap">
   {% if cover_image %}
   <header class="issue-cover">
-    <img src="{{ cover_image }}" alt="" class="cover-img" data-img-fallback="hide">
+    <img src="{{ cover_image }}"{{ responsive_attrs(cover_image, "(min-width: 768px) 720px, 100vw") if responsive_attrs is defined }} alt="" class="cover-img" data-img-fallback="hide">
     <div class="cover-shade"></div>
     <div class="cover-body">
       <span class="eyebrow">Series · {{ total }}편</span>
@@ -43,7 +45,7 @@
     <a href="/board/{{ post.id }}" class="toc-item">
       <span class="toc-num">{{ loop.index }}</span>
       {% if post.thumbnail %}
-      <img src="{{ post.thumbnail }}" alt="" class="toc-thumb" loading="lazy" data-img-fallback="hide">
+      <img src="{{ post.thumbnail }}"{{ responsive_attrs(post.thumbnail, "128px") if responsive_attrs is defined }} alt="" class="toc-thumb" loading="lazy" data-img-fallback="hide">
       {% else %}
       <span class="toc-thumb toc-thumb-ph"><i class="bi bi-file-text"></i></span>
       {% endif %}

@@ -54,6 +54,25 @@
   }
 
   /**
+   * Hand over an image whose pixels can be addressed by the file's own size.
+   *
+   * An image chosen from a srcset reports its size in layout pixels (the file's
+   * width divided by its density), so its corners cannot be found on it. The
+   * file it shows is opened again on its own, which the browser serves from
+   * its cache, and that copy is read instead.
+   *
+   * @param {HTMLImageElement} img - A loaded image.
+   * @param {function(HTMLImageElement): void} use - Called with the image to read.
+   * @returns {void}
+   */
+  function withPixelSource(img, use) {
+    if (!img.srcset || !img.currentSrc) { use(img); return; }
+    const file = new Image();
+    file.addEventListener('load', () => use(file), { once: true });
+    file.src = img.currentSrc;
+  }
+
+  /**
    * Set --plate-bg on the image's [data-plate] frame from its edge colour.
    *
    * @param {HTMLImageElement} img - An image inside a [data-plate] frame.
@@ -62,12 +81,14 @@
   function tint(img) {
     const plate = img.closest('[data-plate]');
     if (!plate || !img.naturalWidth) return;
-    try {
-      const colour = edgeColour(img);
-      if (colour) plate.style.setProperty('--plate-bg', `rgb(${colour.join(', ')})`); // conventions: allow (CSS variable)
-    } catch (_error) {
-      // cross-origin image: the canvas is tainted, keep the default plate
-    }
+    withPixelSource(img, (source) => {
+      try {
+        const colour = edgeColour(source);
+        if (colour) plate.style.setProperty('--plate-bg', `rgb(${colour.join(', ')})`); // conventions: allow (CSS variable)
+      } catch (_error) {
+        // cross-origin image: the canvas is tainted, keep the default plate
+      }
+    });
   }
 
   /**

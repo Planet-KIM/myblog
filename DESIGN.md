@@ -10,6 +10,8 @@
 
 정적 파일은 nginx가 캐시하므로, 템플릿에서 CSS·JS를 불러올 때 `?v={{ asset_ver('css/파일.css') }}`를 붙인다 (`app/services/static_assets.py`, 모든 템플릿 환경에 등록됨). 이 버전(파일 수정 시각)이 붙은 주소는 1년 동안 다시 묻지 않고, 버전이 없거나 손으로 적은 숫자(`?v=2`)인 주소는 7일이다 (`nginx.conf`의 `$static_cache`). 버전을 손으로 적으면 파일을 고쳐도 주소가 그대로라 옛 파일이 남으니 항상 `asset_ver`를 쓴다.
 
+올린 이미지(`/static/uploads/`)를 보여 주는 `<img>`에는 `src` 옆에 `{{ responsive_attrs(주소, "그려지는 폭") }}`을 쓴다 (`app/services/image_variants.py`; blog·board 라우터의 템플릿 환경에 등록되어 있고, 지금 쓰는 곳은 `if responsive_attrs is defined`를 붙여 다른 환경에서도 그려지게 했다). 브라우저가 칸과 화면 밀도에 맞는 작은 WebP 판(`/img/v1/<폭>/…`, 첫 요청 때 만들어 컨테이너 안에 보관)을 받는다. 두 번째 값(`sizes`)은 그 이미지가 CSS에서 그려지는 폭이므로, 칸 폭을 바꾸면 같이 고친다. 글 본문과 매거진 뷰어의 이미지는 서버와 뷰어가 알아서 붙인다. `srcset`이 붙은 이미지는 `naturalWidth`가 파일의 픽셀 폭이 아니므로, 픽셀을 읽는 스크립트는 `currentSrc`를 따로 열어 읽는다(`plate_tint.js`).
+
 ## 토큰
 
 | 분류 | 토큰 | 용도 |

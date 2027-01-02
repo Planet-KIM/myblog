@@ -50,6 +50,7 @@ from app.services.seo import post_jsonld, breadcrumb_jsonld, post_meta
 from app.services.static_assets import asset_version
 from app.services.bilingual import has_pairs, pick_language
 from app.services.image_size import add_image_sizes, block_image_sizes
+from app.services.image_variants import responsive_attrs
 from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, markdown_to_plain, strip_tags
 from app.services.post_media import extract_first_image
 from app.services.post_toc import table_of_contents
@@ -82,6 +83,7 @@ logger = logging.getLogger(__name__)
 
 
 templates.env.globals["asset_ver"] = asset_version
+templates.env.globals["responsive_attrs"] = responsive_attrs
 templates.env.globals["category_text_limits"] = category_text_limits
 templates.env.filters["title_label"] = title_label
 

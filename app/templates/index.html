@@ -42,13 +42,19 @@
 {%- endmacro %}
 
 {#
-  plate_image(p, eager): the post's thumbnail shown whole (never cropped) on a
-  plate that plate_tint.js tints to the image's edge colour.
+  plate_image(p, sizes, eager): the post's thumbnail shown whole (never cropped)
+  on a plate that plate_tint.js tints to the image's edge colour. sizes is the
+  width the plate is drawn at (home.css), so an uploaded image is fetched as a
+  copy of about that width (responsive_attrs, services/image_variants.py).
 #}
-{% macro plate_image(p, eager=false) -%}
-<img src="{{ p.thumbnail }}" alt="" decoding="async" loading="{{ 'eager' if eager else 'lazy' }}"
+{% macro plate_image(p, sizes, eager=false) -%}
+<img src="{{ p.thumbnail }}"{{ responsive_attrs(p.thumbnail, sizes) if responsive_attrs is defined }} alt="" decoding="async" loading="{{ 'eager' if eager else 'lazy' }}"
      data-img-fallback="hide-parent">
 {%- endmacro %}
+{# 각 이미지 칸의 폭 (home.css 의 .cover-media, .popular-thumb, 매거진 선반의 칸) #}
+{% set COVER_SIZES = "(min-width: 992px) 588px, (min-width: 768px) 624px, (min-width: 576px) 444px, calc(100vw - 64px)" %}
+{% set POPULAR_SIZES = "220px" %}
+{% set SHELF_SIZES = "(min-width: 992px) 270px, 50vw" %}
 
 {% block content %}
 <h1 class="visually-hidden">Planet KIM — 여러 블로그의 글을 한곳에서</h1>
@@ -66,7 +72,7 @@
              role="group" aria-roledescription="slide" aria-label="{{ loop.index }} / {{ covers|length }}">
       {# 같은 글로 가는 두 번째 링크 — 스크린리더·탭 순서에서는 제외. 이미지는 자르지 않는다 #}
       <a href="/board/{{ p.id }}" class="cover-media plate" data-plate tabindex="-1" aria-hidden="true">
-        {{ plate_image(p, eager=true) }}
+        {{ plate_image(p, COVER_SIZES, eager=true) }}
       </a>
       <div class="cover-text">
         <span class="eyebrow">Cover story{% if p.category %} · {{ p.category.name }}{% endif %}</span>
@@ -145,7 +151,7 @@
           <span class="popular-more" aria-hidden="true">이어 읽기 <i class="bi bi-chevron-right"></i></span>
         </div>
         {% if p.thumbnail %}
-        <div class="popular-thumb plate" data-plate>{{ plate_image(p) }}</div>
+        <div class="popular-thumb plate" data-plate>{{ plate_image(p, POPULAR_SIZES) }}</div>
         {% endif %}
       </article>
     </div>
@@ -169,7 +175,7 @@
     <div class="col">
       <article class="card shelf-card h-100 shadow-sm" data-vt-card>
         <a href="/board/{{ p.id }}" class="ratio ratio-4x3 plate shelf-media" data-plate tabindex="-1" aria-hidden="true">
-          {{ plate_image(p) }}
+          {{ plate_image(p, SHELF_SIZES) }}
         </a>
         <div class="card-body">
           <h3 class="shelf-title" data-vt-title><a href="/board/{{ p.id }}">{{ p.display_title }}</a></h3>

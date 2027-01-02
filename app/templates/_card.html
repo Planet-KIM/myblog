@@ -22,6 +22,10 @@
   Called with {% call post_card(post) %}…{% endcall %}, the block is rendered
   under the meta row (home: follow buttons).
 
+  The thumbnail offers smaller copies of an uploaded image (srcset/sizes from the
+  responsive_attrs template global, services/image_variants.py). The sizes
+  values below are the widths post_card.css draws it at; change them together.
+
   Wrap rows in .post-card-list and tiles in .post-card-grid.
   Assets: static/css/post_card.css (link it from every page that imports this
   macro); static/js/plate_tint.js colours the plate behind each thumbnail
@@ -33,6 +37,8 @@
 {%- set _views = post.view_count if post.view_count is defined else (post.stats.views if post.stats else 0) -%}
 {%- set _untitled = post.has_own_title is defined and not post.has_own_title -%}
 {%- set _is_new = now and (now - post.created_at).days < 1 -%}
+{#- 썸네일이 그려지는 폭: 줄 카드는 102px(768px 이상 178px), 타일은 칸 폭 (post_card.css) -#}
+{%- set _thumb_sizes = "(min-width: 768px) 556px, (min-width: 576px) 482px, calc(100vw - 42px)" if layout == 'tile' else "(min-width: 768px) 178px, 102px" -%}
 <article class="post-card{% if post.thumbnail %} has-thumb{% endif %}{% if layout == 'tile' %} is-tile{% endif %}" data-vt-card>
   <div class="post-card-text">
     {% if post.category or post.type_label or post.is_private or _is_new %}
@@ -80,7 +86,7 @@
   </div>
   {% if post.thumbnail %}
   <div class="post-card-thumb plate" data-plate>
-    <img src="{{ post.thumbnail }}" alt="" decoding="async" loading="lazy" data-img-fallback="hide-parent">
+    <img src="{{ post.thumbnail }}"{{ responsive_attrs(post.thumbnail, _thumb_sizes) if responsive_attrs is defined }} alt="" decoding="async" loading="lazy" data-img-fallback="hide-parent">
   </div>
   {% endif %}
 </article>
