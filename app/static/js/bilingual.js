@@ -287,12 +287,13 @@
    */
   function buildGroup(box, items, label, onPick) {
     const group = document.createElement('div');
-    group.className = 'bi-seg';
+    group.className = 'segmented-control';
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', label);
     const buttons = items.map(([value, text]) => {
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.className = 'segmented-item';
       btn.dataset.value = value;
       btn.textContent = text;
       btn.addEventListener('click', () => onPick(value));

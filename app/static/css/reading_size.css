@@ -48,12 +48,6 @@
   .reading-size .segmented-item { min-width: var(--tap-min); }
 }
 
-.reading-size .segmented-item[aria-pressed="true"] {
-  color: var(--text-primary);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-
 .reading-size-sm { font-size: var(--fs-xs); }
 .reading-size-md { font-size: var(--fs-sm); }
 .reading-size-lg { font-size: var(--fs-md); }

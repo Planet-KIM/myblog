@@ -356,7 +356,9 @@
 
 .segmented-item:hover { color: var(--text-primary); }
 
-.segmented-item.active {
+/* The chosen item: a link marks it with .active, a toggle button with aria-pressed. */
+.segmented-item.active,
+.segmented-item[aria-pressed="true"] {
   color: var(--text-primary) !important;
   background: var(--surface);
   box-shadow: var(--shadow-sm);

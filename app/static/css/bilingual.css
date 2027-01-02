@@ -93,32 +93,8 @@
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }
-.bi-seg {
-  display: inline-flex;
-  border: 1px solid var(--border-dark);
-  border-radius: var(--btn-radius);
-  overflow: hidden;
-}
-.bi-seg button {
-  min-height: var(--control-h-sm);
-  padding: 0 0.9rem;
-  line-height: 1.25;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-.bi-seg button + button { border-left: 1px solid var(--border-dark); }
-.bi-seg button:hover { color: var(--text-primary); background: var(--surface-light); }
-.bi-seg button[aria-pressed="true"] { color: var(--primary-strong); background: var(--surface-light); font-weight: 600; }
-
-/* Touch: finger-sized, as every other button (the height above would otherwise win). */
-@media (pointer: coarse) {
-  .bi-seg button { min-height: var(--tap-min); }
-}
+/* The groups themselves are theme.css's .segmented-control (built by bilingual.js),
+   the same component as the text-size buttons beside them. */
 
 @media print {
   .bi-fold, .bilingual-switch { display: none !important; }
