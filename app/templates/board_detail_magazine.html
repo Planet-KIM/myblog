@@ -9,7 +9,9 @@
   current_user, stats, prev_post, next_post, comments,
   author_other_posts, related_posts, backlinks (posts linking here, _backlinks.html),
   series_label, series_slug, show_header_title (False: the author turned the
-  title off or the first page opens with it; the h1 stays for screen readers)
+  title off or the first page opens with it; the h1 stays for screen readers),
+  image_sizes ({src: [width, height]} of the layout's uploaded images, so the
+  reading mode can reserve their space; services/image_size.py)
   (+ SEO meta).
   Assets: css/mag-overlay.css (text on photos, shared editor/post page), static/css/board_detail_magazine.css, static/js/board_detail.js
           (shared with the Markdown page), static/js/board_detail_magazine.js
@@ -197,7 +199,8 @@
   "shareTitle": post.title|title_label,
   "recentTitle": post.title|title_label,
   "recentDate": post.created_at.strftime('%m/%d'),
-  "isPrivate": post.is_private or false
+  "isPrivate": post.is_private or false,
+  "imageSizes": image_sizes|default({})
 }|tojson }}</script>
 {% include "_reading_position.html" %}
 <script src="{{ url_for('static', path='js/board_detail.js') }}?v={{ asset_ver('js/board_detail.js') }}"></script>

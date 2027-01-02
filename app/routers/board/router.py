@@ -49,6 +49,7 @@ from app.services.ratelimit import enforce
 from app.services.seo import post_jsonld, breadcrumb_jsonld, post_meta
 from app.services.static_assets import asset_version
 from app.services.bilingual import has_pairs, pick_language
+from app.services.image_size import add_image_sizes, block_image_sizes
 from app.services.plain_text import block_html_to_lines, drop_elements, markdown_line_text, markdown_to_plain, strip_tags
 from app.services.post_media import extract_first_image
 from app.services.post_type import detect_post_type, post_type_label
@@ -1681,7 +1682,8 @@ def board_detail(
         cards = render_post_cards(db, card_ids, current_user)
         html_safe = replace_card_paragraphs(html_safe, hosts, cards.__getitem__)
         blocks_raw = refresh_card_blocks(blocks_raw, cards.__getitem__)
-    post.content_html_safe = html_safe
+    # 이미지 자리: 올린 이미지에 크기를 적어 두어 불러오기 전에도 칸이 잡히게 한다 (저장값은 그대로)
+    post.content_html_safe = add_image_sizes(html_safe)
     # 참고문헌: 본문의 [@키] 를 인용 순서대로 번호 매기고 참고문헌 블록을 채운다 (정제 전에)
     post.content_blocks_safe = sanitize_content_blocks(number_citation_blocks(blocks_raw))
     # 뷰어가 그릴 수 없는 레이아웃(초기 TipTap 문서 등)이면 HTML 본문을 보여 준다
@@ -1760,6 +1762,7 @@ def board_detail(
             "request": request,
             "post": post,
             "title_en": title_en,
+            "image_sizes": block_image_sizes(post.content_blocks_safe),
             "show_header_title": show_header_title,
             "reading_minutes": reading_minutes,
             "reading_minutes_en": reading_minutes_en,

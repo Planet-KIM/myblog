@@ -4,7 +4,9 @@
  * screens and print, and view options for two-page spreads and full width that
  * are remembered in this browser; showing bilingual text in both languages
  * switches to the reading mode; photos keep their overlay text and the text
- * blocks laid on them, also in the reading mode), the name prompt of the "save as layout
+ * blocks laid on them, also in the reading mode; its images get the width and height
+ * the server sends as imageSizes in #board-detail-data, so they hold their space
+ * before they load), the name prompt of the "save as layout
  * template" form, and hiding a duplicated title in HTML-bodied posts. The
  * viewer lists its pages by their headings ("목차"), announces its page (`magazine:page`) and turns to one on request
  * (`magazine:goto`) so reading_position.js can remember where a reader was. The
@@ -36,6 +38,25 @@
 
     let data;
     try { data = JSON.parse(raw.textContent); } catch { return; }
+
+    // 올린 이미지의 크기 {src: [너비, 높이]} — 서버가 #board-detail-data 에 넣어 준다.
+    // 읽기 모드의 <img> 에 적어 두면 이미지를 받기 전에도 칸이 잡혀 아래 글이 밀리지 않는다
+    let imageSizes = {};
+    try {
+      imageSizes = JSON.parse(document.getElementById('board-detail-data').textContent).imageSizes || {};
+    } catch { /* 크기 정보가 없으면 전처럼 그린다 */ }
+
+    /**
+     * The width and height attributes for a reader image, when its size is known.
+     *
+     * @param {string} src - The image block's address.
+     * @returns {string} ` width="…" height="…"`, or an empty string.
+     */
+    function sizeAttrs(src) {
+      const size = imageSizes[src];
+      if (!Array.isArray(size) || !(size[0] > 0) || !(size[1] > 0)) return '';
+      return ` width="${Math.round(size[0])}" height="${Math.round(size[1])}"`;
+    }
 
     /**
      * Markup of one block, positioned in percent of its parent canvas.
@@ -169,7 +190,7 @@
           if (b.type === 'image' && b.src && (b.overlay || riders.has(b))) {
             html += overlayFigureHTML(b, riders.get(b) || []);
           } else if (b.type === 'image' && b.src) {
-            html += `<figure class="reader-block"><img class="reader-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}" loading="lazy"></figure>`;
+            html += `<figure class="reader-block"><img class="reader-img${filterClass(b.imgFilter)}" src="${escapeAttr(b.src)}"${sizeAttrs(b.src)} loading="lazy"></figure>`;
           } else if (b.type === 'spacer') {
             html += '<div class="reader-spacer"></div>';
           } else if (b.type === 'postcard' && b.content) {
