@@ -15,6 +15,11 @@ import re
 
 from app.services.bilingual import DEFAULT_LANGUAGE, pick_language
 
+# How many converted bodies _full_plain keeps. Lists convert every body they show
+# (excerpt, reading time, post type), so the count should stay above the number
+# of posts times two languages; the least recently used entry goes first.
+PLAIN_CACHE_SIZE = 1024
+
 # Elements whose contents are code or markup, not prose.
 CODE_ELEMENTS = ("script", "style", "pre", "code")
 _FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
@@ -221,7 +226,9 @@ def markdown_to_plain(text: str, max_len: int | None = 180, lang: str = DEFAULT_
     """Turn a Markdown/HTML post body into one line of plain text.
 
     Images, code blocks and inline code are dropped, and each ``{{ko||en}}``
-    pair keeps only the ``lang`` side. Runs in time linear in the body length.
+    pair keeps only the ``lang`` side. Runs in time linear in the body length,
+    and only once per body and language: the conversion is remembered
+    (``_full_plain``), so asking again with another ``max_len`` only cuts.
 
     Args:
         text: Markdown or HTML body. ``None`` is treated as empty.
@@ -235,7 +242,27 @@ def markdown_to_plain(text: str, max_len: int | None = 180, lang: str = DEFAULT_
     text = (text or "").strip()
     if not text:
         return ""
+    plain = _full_plain(text, lang)
+    if max_len is not None and len(plain) > max_len:
+        plain = plain[:max_len] + '...'
+    return plain
 
+
+@functools.lru_cache(maxsize=PLAIN_CACHE_SIZE)
+def _full_plain(text: str, lang: str) -> str:
+    """Convert a whole post body to plain text, remembering the result.
+
+    The conversion is pure, so the same body and language always give the same
+    text; an edited post is a new body and is converted afresh. Each worker
+    process keeps its own ``PLAIN_CACHE_SIZE`` most recently used results.
+
+    Args:
+        text: Non-empty Markdown or HTML body with outer whitespace removed.
+        lang: ``"ko"`` or ``"en"``, the side of bilingual pairs to keep.
+
+    Returns:
+        The full plain text, uncut.
+    """
     # 1) 코드 블록·인라인 코드·스크립트/스타일 제거 (카드 미리보기 노이즈 방지)
     text = drop_elements(_drop_fenced_code(text))
     text = _CODE_SPAN.sub(" ", text)
@@ -254,9 +281,4 @@ def markdown_to_plain(text: str, max_len: int | None = 180, lang: str = DEFAULT_
     plain = plain.replace("<", " ").replace(">", " ")
 
     # 5) 줄바꿈/연속 공백 정리
-    plain = _WHITESPACE.sub(" ", plain).strip()
-
-    # 6) 최대 길이 제한
-    if max_len is not None and len(plain) > max_len:
-        plain = plain[:max_len] + '...'
-    return plain
+    return _WHITESPACE.sub(" ", plain).strip()
