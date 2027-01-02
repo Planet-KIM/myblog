@@ -6,6 +6,39 @@
    ============================================ */
 
 /* ─────────────────────────────────────────────
+   제목 세리프의 대체 글꼴 (--font-serif 에서 쓴다)
+   웹 글꼴이 도착하기 전에는 기기의 글꼴로 제목을 그리는데, 글자 폭이 달라 줄바꿈이
+   바뀌면 아래 내용이 밀린다. 그래서 기기 글꼴의 크기를 웹 글꼴의 폭에 맞춰 둔다.
+   - Latin: Georgia 를 Fraunces 폭에. unicode-range 는 Fraunces 에 실제로 있는 글자만
+     (그래야 Fraunces 가 도착한 뒤의 모양이 전과 같다).
+   - KR: AppleMyungjo(macOS)를 Noto Serif KR 폭에. 이 글꼴이 없는 기기는 규칙을
+     건너뛰고 전처럼 기본 세리프로 그린다.
+   비율은 실제 제목 26개 × 크기·폭 15가지로 줄 수가 같은지 확인한 값이다.
+   ───────────────────────────────────────────── */
+@font-face {
+  font-family: "Serif Fallback Latin";
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  font-weight: 600 900;
+  size-adjust: 93%;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020, U+2022, U+2026;
+}
+
+@font-face {
+  font-family: "Serif Fallback Latin";
+  src: local("Georgia");
+  font-weight: 100 599;
+  size-adjust: 107%;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2020, U+2022, U+2026;
+}
+
+@font-face {
+  font-family: "Serif Fallback KR";
+  src: local("AppleMyungjo");
+  size-adjust: 96.7%;
+  unicode-range: U+1100-11FF, U+3000-303F, U+3130-318F, U+AC00-D7A3, U+4E00-9FFF;
+}
+
+/* ─────────────────────────────────────────────
    Light (default)
    ───────────────────────────────────────────── */
 :root {
@@ -96,7 +129,9 @@
 
   /* Typography — 제목은 세리프, 본문·UI는 Pretendard, 코드만 모노 */
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-serif: 'Fraunces', 'Noto Serif KR', Georgia, serif;
+  /* 순서: 웹 글꼴 바로 뒤에 그 대체 글꼴 (위 @font-face). 영문 대체를 Noto Serif KR 앞에
+     두어야 Fraunces 를 기다리는 동안 영문이 Noto Serif KR 로 잠깐 그려지지 않는다 */
+  --font-serif: 'Fraunces', 'Serif Fallback Latin', 'Noto Serif KR', 'Serif Fallback KR', Georgia, serif;
   --font-display: var(--font-serif);
   --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, monospace;
   /* 과거 테마 별칭 — 새 코드에서는 쓰지 말 것 */

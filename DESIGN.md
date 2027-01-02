@@ -27,7 +27,7 @@
 | | `--link-hover` | 링크에 포인터를 올렸을 때의 글자색 (본문 링크, 글 머리의 카테고리 라벨, Bootstrap 링크). 라이트는 `--primary-dark`, 다크는 `--primary-light`. 어두운 바탕에서 글자가 어두워지면 4.23:1이 된다 |
 | 누름 | `--primary-pressed` | 버튼을 누르는 동안의 배경. 라이트는 더 깊게, 다크는 더 밝게 (글자 대비 유지) |
 | 테두리 | `--border`, `--border-light`, `--border-dark` | |
-| 글꼴 | `--font-display` 제목 세리프 (Fraunces + Noto Serif KR) | h1–h5, 카드 제목 |
+| 글꼴 | `--font-display` 제목 세리프 (Fraunces + Noto Serif KR) | h1–h5, 카드 제목. 웹 글꼴이 오기 전에는 폭을 맞춘 대체 글꼴(`theme.css` 맨 위 `Serif Fallback Latin`·`Serif Fallback KR`)로 그려 줄바꿈이 바뀌지 않게 한다. 제목 글꼴을 바꾸면 이 비율도 다시 잰다 |
 | | `--font-sans` Pretendard | 본문, UI, 메타 |
 | | `--font-mono` Fira Code | **코드에만** |
 | 글자 크기 | `--fs-xs` 12 · `--fs-sm` 14 · `--fs-base` 16 · `--fs-md` 18 · `--fs-lg` 22 · `--fs-xl` 28 · `--fs-2xl` 36 · `--fs-3xl` 36–52 | |
